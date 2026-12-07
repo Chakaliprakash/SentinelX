@@ -13,6 +13,7 @@ import com.sentinelx.detection.model.DetectionMatch;
 import com.sentinelx.detection.model.DetectionRule;
 import com.sentinelx.detection.repository.DetectionMatchRepository;
 import com.sentinelx.detection.repository.DetectionRuleRepository;
+import com.sentinelx.incident.service.IncidentCorrelationService;
 import com.sentinelx.ingestion.model.SecurityEvent;
 import com.sentinelx.ingestion.repository.SecurityEventRepository;
 
@@ -21,12 +22,15 @@ public class DetectionEngine {
     private final DetectionRuleRepository rules;
     private final DetectionMatchRepository matches;
     private final SecurityEventRepository events;
+    private final IncidentCorrelationService incidentCorrelation;
 
     public DetectionEngine(DetectionRuleRepository rules, DetectionMatchRepository matches,
-                           SecurityEventRepository events) {
+                           SecurityEventRepository events,
+                           IncidentCorrelationService incidentCorrelation) {
         this.rules = rules;
         this.matches = matches;
         this.events = events;
+        this.incidentCorrelation = incidentCorrelation;
     }
 
     @Transactional
@@ -65,8 +69,11 @@ public class DetectionEngine {
                 : "A successful login followed " + count + " failed login attempts for "
                     + subjectKey + " within " + rule.getWindowSeconds() + " seconds";
 
-        matches.save(new DetectionMatch(rule, event.getApplicationId(), event.getId(),
+        DetectionMatch saved = matches.save(new DetectionMatch(rule, event.getApplicationId(), event.getId(),
                 dedupKey, subjectKey, (int) count, windowStart, rule.getSeverity(), summary));
+        if (saved != null) {
+            incidentCorrelation.attach(saved);
+        }
     }
 
     private String hash(String value) {

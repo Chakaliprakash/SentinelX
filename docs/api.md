@@ -98,6 +98,19 @@ The response includes a 0–100 score, LOW/MEDIUM/HIGH/CRITICAL triage level, ea
 
 Risk thresholds are starter triage settings, not universal security standards. A score is not proof of malicious activity and must not trigger a disruptive response by itself.
 
+## Incidents and audit
+
+- `GET /incidents?page=0&size=25` — ADMIN, ANALYST or VIEWER.
+- `PATCH /incidents/{id}/status` — ADMIN or ANALYST.
+
+Status body:
+
+```json
+{ "status": "INVESTIGATING" }
+```
+
+Allowed incident statuses are `OPEN`, `INVESTIGATING` and `RESOLVED`. Detection matches for the same monitored application and subject are grouped into an active incident. A resolved incident is not reopened by later detections; a new incident is created instead. Status changes are written to the audit log.
+
 ## Operational notes
 
 - JWT access tokens expire after 15 minutes by default.

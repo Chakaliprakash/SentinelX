@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import com.sentinelx.detection.model.DetectionRule;
 import com.sentinelx.detection.repository.DetectionMatchRepository;
 import com.sentinelx.detection.repository.DetectionRuleRepository;
+import com.sentinelx.incident.service.IncidentCorrelationService;
 import com.sentinelx.ingestion.model.SecurityEvent;
 import com.sentinelx.ingestion.repository.SecurityEventRepository;
 
@@ -17,6 +18,7 @@ class DetectionEngineTest {
     private DetectionRuleRepository rules;
     private DetectionMatchRepository matches;
     private SecurityEventRepository events;
+    private IncidentCorrelationService incidentCorrelation;
     private DetectionEngine engine;
     private DetectionRule rule;
     private SecurityEvent event;
@@ -26,7 +28,8 @@ class DetectionEngineTest {
         rules = mock(DetectionRuleRepository.class);
         matches = mock(DetectionMatchRepository.class);
         events = mock(SecurityEventRepository.class);
-        engine = new DetectionEngine(rules, matches, events);
+        incidentCorrelation = mock(IncidentCorrelationService.class);
+        engine = new DetectionEngine(rules, matches, events, incidentCorrelation);
 
         rule = mock(DetectionRule.class);
         when(rule.getId()).thenReturn(1L);

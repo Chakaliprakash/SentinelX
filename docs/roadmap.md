@@ -26,14 +26,14 @@
 - [x] Minimum-sample Z-score anomaly scoring
 - [x] Behaviour anomaly listing API
 - [ ] More detection rules and configurable rule management
-- [ ] Incident lifecycle and multi-event correlation
+- [x] Group detection matches into active incidents by application and subject\n- [x] Incident status workflow and status-change audit records\n- [ ] Broader multi-actor incident correlation
 - [x] Observed attack graph nodes and event-backed relationships
 - [x] BFS shortest-path analysis over observed actor activity
 - [ ] DFS exploration and multi-actor lateral movement analysis
 - [x] Explainable weighted actor risk scoring API
 
 ## Response and dashboard
-- [ ] Analyst approval workflow and audit history
+- [ ] Analyst approval workflow for response requests\n- [x] Audit trail for incident status changes
 - [ ] Safe response adapters
 - [ ] React dashboard and event timeline
 - [ ] Simulator scenarios and false-positive checks
