@@ -41,7 +41,6 @@ public class UserManagementService {
         if (requestedRole == null || requestedRole.isBlank()) {
             throw new IllegalArgumentException("Role is required");
         }
-
         RoleName roleName;
         try {
             roleName = RoleName.valueOf(requestedRole.trim().toUpperCase());
@@ -57,15 +56,11 @@ public class UserManagementService {
         if (user.getEmail().equalsIgnoreCase(adminEmail) && roleName != RoleName.ADMIN) {
             throw new IllegalArgumentException("An administrator cannot demote their own account");
         }
-
         if (currentRole.getName() == RoleName.ADMIN && roleName != RoleName.ADMIN
                 && users.countActiveUsersWithRole(RoleName.ADMIN) <= 1) {
             throw new IllegalArgumentException("The last active ADMIN cannot be demoted");
         }
-
-        if (currentRole.getName() == roleName) {
-            return UserSummary.from(user);
-        }
+        if (currentRole.getName() == roleName) return UserSummary.from(user);
 
         Role nextRole = roles.findByName(roleName)
                 .orElseThrow(() -> new IllegalStateException("Requested role is not initialized"));

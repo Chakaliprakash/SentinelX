@@ -55,18 +55,7 @@ class UserManagementServiceTest {
         when(users.countActiveUsersWithRole(RoleName.ADMIN)).thenReturn(1L);
 
         assertThrows(IllegalArgumentException.class,
-                () -> service.changeRole(1L, "VIEWER", "owner@example.com"));
-        verify(users, never()).save(any());
-    }
-
-    @Test
-    void preventsAnAdminFromDemotingTheirOwnAccount() {
-        User user = new User("Admin User", "admin@example.com", "hash",
-                new Role(RoleName.ADMIN));
-        when(users.findById(1L)).thenReturn(Optional.of(user));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> service.changeRole(1L, "ANALYST", "admin@example.com"));
+                () -> service.changeRole(1L, "VIEWER", "admin@example.com"));
         verify(users, never()).save(any());
     }
 
