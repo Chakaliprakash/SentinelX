@@ -9,18 +9,21 @@ import java.util.Map;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import com.sentinelx.ingestion.dto.SecurityEventRequest;
 import com.sentinelx.ingestion.model.SecurityEvent;
 import com.sentinelx.ingestion.repository.SecurityEventRepository;
 
 class SecurityEventServiceTest {
     private SecurityEventRepository events;
+    private ApplicationEventPublisher publisher;
     private SecurityEventService service;
 
     @BeforeEach
     void setUp() {
         events = mock(SecurityEventRepository.class);
-        service = new SecurityEventService(events, new ObjectMapper());
+        publisher = mock(ApplicationEventPublisher.class);
+        service = new SecurityEventService(events, new ObjectMapper(), publisher);
     }
 
     @Test
@@ -30,6 +33,7 @@ class SecurityEventServiceTest {
         SecurityEvent saved = service.ingest(request(Map.of("client", "web")), 42L);
         assertThat(saved.getApplicationId()).isEqualTo(42L);
         assertThat(saved.getEventType()).isEqualTo("LOGIN_FAILED");
+        verify(publisher).publishEvent(any());
     }
 
     @Test
@@ -39,7 +43,7 @@ class SecurityEventServiceTest {
         assertThatThrownBy(() -> service.ingest(request, 42L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Sensitive fields");
-        verifyNoInteractions(events);
+        verifyNoInteractions(events, publisher);
     }
 
     @Test
@@ -50,7 +54,7 @@ class SecurityEventServiceTest {
         assertThatThrownBy(() -> service.ingest(request, 42L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("future");
-        verifyNoInteractions(events);
+        verifyNoInteractions(events, publisher);
     }
 
     private SecurityEventRequest request(Map<String, Object> metadata) {

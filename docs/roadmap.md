@@ -5,19 +5,23 @@
 - [x] MySQL and Flyway baseline schema
 - [x] JWT login and role-based request authorization
 - [x] Account registration, current-user endpoint and validation
+- [x] Environment-based first-admin provisioning
 - [x] GitHub Actions test workflow
 
 ## Event collection
-- [x] Security event ingestion endpoint
-- [x] Event validation and metadata size limit
+- [x] Monitored application registration
+- [x] One-time application ingestion keys (hash stored at rest)
+- [x] Application-key protected event ingestion
+- [x] Event validation, metadata size limit and sensitive-key rejection
 - [x] Paginated event listing
-- [ ] Monitored application registration and per-application ingestion credentials
 - [ ] Event idempotency and retention policy
 
 ## Detection and investigation
 - [x] Sliding-window detection algorithm and unit tests
-- [ ] Persist detection rules and matches
-- [ ] Brute-force and authorization-failure rules
+- [x] Persistent login-failure burst rule
+- [x] Deduplicated detection alerts
+- [x] Alert listing and analyst status updates
+- [ ] More detection rules and configurable rule management
 - [ ] Event correlation and incident lifecycle
 - [ ] Behavior profiles and anomaly scoring
 - [ ] Attack graph nodes, edges and BFS/DFS path analysis

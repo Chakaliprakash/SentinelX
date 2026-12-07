@@ -7,11 +7,13 @@ import java.util.Set;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sentinelx.ingestion.dto.SecurityEventRequest;
+import com.sentinelx.ingestion.event.SecurityEventRecordedEvent;
 import com.sentinelx.ingestion.model.SecurityEvent;
 import com.sentinelx.ingestion.repository.SecurityEventRepository;
 
@@ -20,15 +22,18 @@ public class SecurityEventService {
     private static final int MAX_METADATA_LENGTH = 8_192;
     private static final Set<String> SENSITIVE_KEYS = Set.of(
             "password", "passwd", "token", "accesstoken", "refreshtoken",
-            "authorization", "cookie", "set-cookie", "secret", "apikey",
+            "authorization", "cookie", "setcookie", "secret", "apikey",
             "credential", "credentials");
 
     private final SecurityEventRepository events;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher publisher;
 
-    public SecurityEventService(SecurityEventRepository events, ObjectMapper objectMapper) {
+    public SecurityEventService(SecurityEventRepository events, ObjectMapper objectMapper,
+                                ApplicationEventPublisher publisher) {
         this.events = events;
         this.objectMapper = objectMapper;
+        this.publisher = publisher;
     }
 
     @Transactional
@@ -38,7 +43,7 @@ public class SecurityEventService {
         }
 
         String metadata = serializeMetadata(request.metadata());
-        return events.save(new SecurityEvent(
+        SecurityEvent saved = events.save(new SecurityEvent(
                 applicationId,
                 request.eventType().trim().toUpperCase(),
                 clean(request.actorId()),
@@ -50,6 +55,8 @@ public class SecurityEventService {
                 request.occurredAt(),
                 metadata
         ));
+        publisher.publishEvent(new SecurityEventRecordedEvent(saved));
+        return saved;
     }
 
     @Transactional(readOnly = true)
