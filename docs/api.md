@@ -2,35 +2,17 @@
 
 Base URL: `http://localhost:8080/api/v1`
 
-## Account endpoints
+## Authentication
 
-### Register a viewer account
+- `POST /auth/register` — public registration; creates VIEWER accounts only.
+- `POST /auth/login` — public login; returns a short-lived JWT.
+- `GET /auth/me` — current account; requires `Authorization: Bearer <token>`.
 
-`POST /auth/register`
-
-```json
-{
-  "fullName": "Demo Viewer",
-  "email": "demo@example.com",
-  "password": "use-a-long-local-password"
-}
-```
-
-New registrations receive VIEWER. The public endpoint never accepts a role.
-
-### Login
-
-`POST /auth/login`
-
-The response contains a short-lived access token. Send it as `Authorization: Bearer <token>`.
-
-### Current account
-
-`GET /auth/me` — requires an access token.
+The first ADMIN is created from `SENTINELX_ADMIN_EMAIL`, `SENTINELX_ADMIN_PASSWORD` and optional `SENTINELX_ADMIN_NAME` environment variables during startup. Existing accounts are never silently promoted.
 
 ## Monitored applications
 
-All application-management endpoints require a logged-in account.
+All application-management endpoints require a JWT.
 
 ### Register an application
 
@@ -40,19 +22,19 @@ All application-management endpoints require a logged-in account.
 { "name": "Local Demo API" }
 ```
 
-The response includes an `ingestionKey`. Copy it immediately: the raw key is shown only once. SentinelX stores only its SHA-256 hash.
+The response contains an `ingestionKey`. Save it immediately; the raw key is shown only once. SentinelX stores its SHA-256 hash.
 
 ### List applications
 
 `GET /applications` — ADMIN or ANALYST.
 
-### Disable an application key
+### Disable an application
 
-`PATCH /applications/{id}/disable` — ADMIN only. Disabling an application immediately prevents further ingestion using its key.
+`PATCH /applications/{id}/disable` — ADMIN only.
 
 ## Event ingestion
 
-`POST /events/ingest` — requires the monitored application's key in `X-SentinelX-Key`.
+`POST /events/ingest` — send the application key in the `X-SentinelX-Key` header. A JWT is not used for this endpoint.
 
 ```json
 {
@@ -71,18 +53,33 @@ The response includes an `ingestionKey`. Copy it immediately: the raw key is sho
 }
 ```
 
-The application ID is taken from the authenticated API key, not from the request body. Do not send passwords, tokens, cookies, authorization headers, API keys or raw session secrets in metadata. Sensitive metadata keys are rejected.
+The application ID comes from the authenticated key, never from the request body. Do not send passwords, tokens, cookies, authorization headers, API keys or raw session secrets in metadata. Sensitive metadata keys are rejected.
 
 ### Read events
 
 - `GET /events?page=0&size=25` — ADMIN, ANALYST or VIEWER.
 - `GET /events/actor/{actorId}` — ADMIN or ANALYST.
 
-Page size is limited to 100. Event timestamps more than 60 seconds in the future are rejected.
+Page size is limited to 100. Events more than 60 seconds in the future are rejected.
+
+## Alerts
+
+- `GET /alerts?page=0&size=25` — ADMIN, ANALYST or VIEWER.
+- `PATCH /alerts/{id}/status` — ADMIN or ANALYST.
+
+Status request:
+
+```json
+{ "status": "ACKNOWLEDGED" }
+```
+
+Allowed states are `OPEN`, `ACKNOWLEDGED` and `RESOLVED`.
+
+The first enabled rule detects five or more `LOGIN_FAILED` events from the same source IP, for the same monitored application, within a five-minute window. Alerts are deduplicated within a fixed time bucket.
 
 ## Operational notes
 
-- Access tokens expire after 15 minutes by default.
+- JWT access tokens expire after 15 minutes by default.
 - Refresh-token rotation and account recovery are not implemented yet.
-- Application keys are high-entropy secrets. Store them in the monitored application's secret manager and never in source control.
-- The first ADMIN account still needs a secure provisioning workflow; public registration intentionally creates VIEWER accounts only.
+- Store application keys in the monitored application's secret manager.
+- Use a non-production environment and synthetic events while testing.
