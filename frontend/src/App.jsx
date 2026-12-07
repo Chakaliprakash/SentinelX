@@ -5,6 +5,7 @@ const sections = [
   ["overview", "Overview", "◫"],
   ["applications", "Applications", "▤"],
   ["alerts", "Detection alerts", "◈"],
+  ["rules", "Detection rules", "⚙"],
   ["events", "Event stream", "≋"],
   ["behavior", "Behaviour", "⌁"],
   ["attack", "Attack paths", "⌘"],
@@ -101,7 +102,7 @@ function App() {
     return saved ? JSON.parse(saved) : null;
   });
   const [active, setActive] = useState("overview");
-  const [data, setData] = useState({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [], applications: [] });
+  const [data, setData] = useState({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [], applications: [], rules: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [applicationId, setApplicationId] = useState("1");
@@ -139,6 +140,9 @@ function App() {
       } else if (active === "behavior") {
         const result = await request("/behavior/anomalies?page=0&size=50", token);
         setData(previous => ({ ...previous, behavior: result.content || [] }));
+      } else if (active === "rules") {
+        const result = await request("/detection-rules", token);
+        setData(previous => ({ ...previous, rules: result || [] }));
       } else if (active === "applications") {
         const result = await request("/applications", token);
         setData(previous => ({ ...previous, applications: result || [] }));
@@ -191,6 +195,35 @@ function App() {
       setRisk(await request(`/risk/actors/${encodeURIComponent(actorId)}?${query}`, token));
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
+  }
+
+  async function createRule(payload) {
+    await request("/detection-rules", token, {
+      method: "POST", body: JSON.stringify(payload)
+    });
+    const result = await request("/detection-rules", token);
+    setData(previous => ({ ...previous, rules: result || [] }));
+  }
+
+  async function toggleRule(rule) {
+    try {
+      await request(`/detection-rules/${rule.id}`, token, {
+        method: "PUT",
+        body: JSON.stringify({
+          ruleCode: rule.ruleCode,
+          name: rule.name,
+          eventType: rule.eventType,
+          correlationEventType: rule.correlationEventType || "",
+          matchField: rule.matchField,
+          thresholdCount: rule.thresholdCount,
+          windowSeconds: rule.windowSeconds,
+          severity: rule.severity,
+          enabled: !rule.enabled
+        })
+      });
+      const result = await request("/detection-rules", token);
+      setData(previous => ({ ...previous, rules: result || [] }));
+    } catch (err) { setError(err.message); }
   }
 
   async function createApplication(name) {
@@ -260,7 +293,7 @@ function App() {
         const roles = auth.roles || [];
         const admin = roles.includes("ADMIN") || roles.includes("ROLE_ADMIN");
         const analyst = roles.includes("ANALYST") || roles.includes("ROLE_ANALYST");
-        if (id === "applications" || id === "responses") return admin || analyst;
+        if (id === "applications" || id === "responses" || id === "rules") return admin || analyst;
         if (id === "audit") return admin;
         return true;
       }).map(([id, label, icon]) => <button key={id} className={active === id ? "nav-item active" : "nav-item"} onClick={() => { setActive(id); setError(""); }}><span className="nav-icon">{icon}</span>{label}{id === "alerts" && counts.alerts > 0 && <b>{counts.alerts}</b>}</button>)}</nav>
@@ -283,6 +316,7 @@ function App() {
         {loading && <div className="loading-line"><span /></div>}
         {active === "overview" && <Overview data={data} counts={counts} />}
         {active === "applications" && <Applications items={data.applications} isAdmin={isAdmin} onCreate={createApplication} onDisable={disableApplication} />}
+        {active === "rules" && <DetectionRules items={data.rules} isAdmin={isAdmin} onCreate={createRule} onToggle={toggleRule} />}
         {active === "alerts" && <Alerts items={data.alerts} />}
         {active === "events" && <Events items={data.events} />}
         {active === "behavior" && <Behavior items={data.behavior} />}
@@ -308,6 +342,7 @@ function pageDescription(active) {
   return ({
     overview: "A live picture of detections, incoming telemetry and unusual actor behaviour.",
     applications: "Register and manage the applications sending security telemetry.",
+    rules: "Tune the deterministic Java rules that identify suspicious event patterns.",
     alerts: "Review deterministic detections raised by the Java threat engine.",
     events: "Inspect normalized security telemetry received from monitored applications.",
     behavior: "Find request-volume deviations against each actor's learned baseline.",
@@ -363,6 +398,54 @@ function RiskResult({ result }) {
 }
 
 
+
+
+function DetectionRules({ items, isAdmin, onCreate, onToggle }) {
+  const initial = {
+    ruleCode: "", name: "", eventType: "API_REQUEST", correlationEventType: "",
+    matchField: "ACTOR_ID", thresholdCount: 10, windowSeconds: 60,
+    severity: "HIGH", enabled: true
+  };
+  const [form, setForm] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  function update(field, value) {
+    setForm(previous => ({ ...previous, [field]: value }));
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true); setMessage("");
+    try {
+      await onCreate({ ...form, thresholdCount: Number(form.thresholdCount), windowSeconds: Number(form.windowSeconds) });
+      setForm(initial);
+      setMessage("Detection rule saved.");
+    } catch (error) { setMessage(error.message); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="rules-layout">
+    {isAdmin && <form className="query-card rule-create" onSubmit={submit}>
+      <p className="eyebrow">RULE CONFIGURATION</p><h3>Add a detection rule</h3>
+      <label>Rule code<input value={form.ruleCode} onChange={e => update("ruleCode", e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "_"))} required maxLength={80} placeholder="API_BURST_BY_ACTOR" /></label>
+      <label>Display name<input value={form.name} onChange={e => update("name", e.target.value)} required maxLength={160} placeholder="High API request volume" /></label>
+      <div className="rule-form-grid">
+        <label>Event type<input value={form.eventType} onChange={e => update("eventType", e.target.value.toUpperCase())} required maxLength={60} /></label>
+        <label>Match by<select value={form.matchField} onChange={e => update("matchField", e.target.value)}><option value="ACTOR_ID">Actor ID</option><option value="SOURCE_IP">Source IP</option></select></label>
+        <label>Threshold<input type="number" min="1" max="100000" value={form.thresholdCount} onChange={e => update("thresholdCount", e.target.value)} required /></label>
+        <label>Window (seconds)<input type="number" min="1" max="86400" value={form.windowSeconds} onChange={e => update("windowSeconds", e.target.value)} required /></label>
+        <label>Severity<select value={form.severity} onChange={e => update("severity", e.target.value)}><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></label>
+        <label>Correlation event<input value={form.correlationEventType} onChange={e => update("correlationEventType", e.target.value.toUpperCase())} placeholder="Optional" maxLength={60} /></label>
+      </div>
+      <button className="primary-button" disabled={busy}>{busy ? "Saving…" : "Save detection rule"} <span>→</span></button>
+      {message && <p className="muted">{message}</p>}
+    </form>}
+    <section className="panel rule-list"><div className="panel-title"><div><p className="eyebrow">ACTIVE DETECTION LOGIC</p><h3>Configured rules</h3></div><span className="panel-count">{items.length} rules</span></div>
+      {items.length ? items.map(rule => <div className="rule-row" key={rule.id}><div className="rule-status-dot" data-enabled={rule.enabled} /><div className="rule-info"><strong>{rule.name}</strong><small>{rule.ruleCode} · {rule.eventType} · {rule.matchField}</small><small>{rule.thresholdCount} events / {rule.windowSeconds}s · {rule.severity}</small></div><span className={rule.enabled ? "app-status active" : "app-status"}>{rule.enabled ? "ENABLED" : "DISABLED"}</span>{isAdmin && <button className="disable-app" onClick={() => onToggle(rule)}>{rule.enabled ? "Disable" : "Enable"}</button>}</div>) : <Empty title="No detection rules" detail="Add a rule to begin evaluating matching event patterns." />}
+    </section>
+  </div>;
+}
 
 function Applications({ items, isAdmin, onCreate, onDisable }) {
   const [name, setName] = useState("");
