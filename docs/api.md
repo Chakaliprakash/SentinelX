@@ -75,7 +75,7 @@ Status request:
 
 Allowed states are `OPEN`, `ACKNOWLEDGED` and `RESOLVED`.
 
-The first enabled rule detects five or more `LOGIN_FAILED` events from the same source IP, for the same monitored application, within a five-minute window. Alerts are deduplicated within a fixed time bucket.
+The enabled rules currently detect two patterns:\n\n- Five or more `LOGIN_FAILED` events from the same source IP for one monitored application within five minutes.\n- A `LOGIN_SUCCESS` event for an actor who had at least three `LOGIN_FAILED` events in the previous ten minutes.\n\nAlerts are deduplicated within a fixed time bucket. These are starter heuristics; tune thresholds against the traffic of the monitored application before using them operationally.
 
 ## Operational notes
 
