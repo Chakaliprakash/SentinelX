@@ -63,6 +63,19 @@ Open `http://localhost:5173`. The dashboard uses `http://localhost:8080/api/v1` 
 
 See [API quick reference](docs/api.md), [architecture](docs/architecture.md), [threat model](docs/threat-model.md) and [roadmap](docs/roadmap.md).
 
+## Synthetic event simulator
+
+The JDK-only simulator sends synthetic request telemetry to a monitored application. It builds a 21-minute baseline, then optionally generates a request burst to exercise behaviour scoring.
+
+Set the one-time ingestion key in your terminal (do not paste it into source code):
+
+```powershell
+$env:SENTINELX_INGESTION_KEY = "sx_live_your_key"
+java tools/EventSimulator.java http://localhost:8080 demo-user burst
+```
+
+Use `normal` instead of `burst` to send steady traffic. The simulator sends only synthetic `API_REQUEST` events to the base URL you provide. Use it only against an application you own or are authorized to monitor.
+
 ## Engineering principles
 
 1. Monitor only systems with explicit authorization.

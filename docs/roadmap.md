@@ -36,10 +36,10 @@
 - [x] Analyst response request queue with admin approval/rejection\n- [x] Audit trail for incident and response-request changes
 - [ ] Safe response adapters (approval does not execute actions)
 - [ ] React dashboard and event timeline
-- [ ] Simulator scenarios and false-positive checks
+- [x] JDK-only normal and burst event simulator\n- [ ] Additional simulator scenarios and false-positive checks
 - [ ] Optional Gemini incident explanations
 
 ## Delivery
-- [ ] Integration tests with Testcontainers
+- [x] Testcontainers MySQL schema integration test\n- [ ] Broader repository and API integration tests
 - [ ] Docker Compose and CI database service
 - [ ] Deployment and operating guide
