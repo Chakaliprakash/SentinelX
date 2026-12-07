@@ -37,8 +37,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
                                 "/api/v1/auth/login", "/api/v1/events/ingest").permitAll()
                         .anyRequest().authenticated())
-                .addFilterBefore(applicationKeyFilter, JwtAuthenticationFilter.class)
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(applicationKeyFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(jwtFilter, ApplicationKeyAuthenticationFilter.class)
                 .build();
     }
 
