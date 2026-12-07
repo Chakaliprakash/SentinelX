@@ -1,5 +1,6 @@
 package com.sentinelx.auth.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,6 +28,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         String email = request.email().trim().toLowerCase();
+        validatePasswordLength(request.password());
         if (users.existsByEmailIgnoreCase(email))
             throw new IllegalArgumentException("An account with this email already exists");
         Role viewer = roles.findByName(RoleName.VIEWER)
@@ -43,6 +45,12 @@ public class AuthService {
         User user = users.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
         return response(user);
+    }
+
+    private void validatePasswordLength(String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Password must be no longer than 72 UTF-8 bytes");
+        }
     }
 
     private AuthResponse response(User user) {

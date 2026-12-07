@@ -2,6 +2,8 @@ package com.sentinelx.ingestion.model;
 
 import java.time.Instant;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "security_events", indexes = {
@@ -44,6 +46,7 @@ public class SecurityEvent {
     @Column(name = "received_at", insertable = false, updatable = false)
     private Instant receivedAt;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "json")
     private String metadata;
 

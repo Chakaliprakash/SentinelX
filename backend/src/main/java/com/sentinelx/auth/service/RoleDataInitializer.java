@@ -1,5 +1,6 @@
 package com.sentinelx.auth.service;
 
+import java.nio.charset.StandardCharsets;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,8 +29,8 @@ public class RoleDataInitializer {
             String password = environment.getProperty("SENTINELX_ADMIN_PASSWORD");
             String fullName = environment.getProperty("SENTINELX_ADMIN_NAME", "SentinelX Admin");
             if (email == null || email.isBlank() || password == null || password.isBlank()) return;
-            if (password.length() < 12) {
-                throw new IllegalStateException("SENTINELX_ADMIN_PASSWORD must contain at least 12 characters");
+            if (password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+                throw new IllegalStateException("Initial admin password must be 12 to 72 UTF-8 bytes");
             }
 
             String normalizedEmail = email.trim().toLowerCase();

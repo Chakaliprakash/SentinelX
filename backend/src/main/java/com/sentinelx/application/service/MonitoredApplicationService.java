@@ -1,6 +1,7 @@
 package com.sentinelx.application.service;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
@@ -31,7 +32,7 @@ public class MonitoredApplicationService {
                 request.name().trim(), ApiKeyHasher.hash(rawKey)));
 
         return new ApplicationCreatedResponse(
-                app.getId(), app.getName(), app.getStatus(), app.getCreatedAt(), rawKey);
+                app.getId(), app.getName(), app.getStatus(), Instant.now(), rawKey);
     }
 
     @Transactional(readOnly = true)
