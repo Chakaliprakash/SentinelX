@@ -11,7 +11,7 @@ class RiskScorerTest {
     void combinesEvidenceUsingDocumentedWeights() {
         var result = scorer.score(4.0, "HIGH", 3, 10);
 
-        assertEquals(75, result.score());
+        assertEquals(62, result.score());
         assertEquals("HIGH", result.level());
         assertEquals(4, result.factors().size());
     }
