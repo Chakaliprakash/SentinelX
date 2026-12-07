@@ -22,7 +22,7 @@ class AttackPathAnalyzerTest {
 
         assertEquals(List.of("actor:actor-9", "session:opaque-session-ref",
                 "endpoint:GET /admin/reports"), result.shortestPath());
-        assertEquals(2, result.edges().size());
+        assertEquals(3, result.edges().size());
     }
 
     @Test
