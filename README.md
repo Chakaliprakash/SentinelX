@@ -26,7 +26,7 @@ The backend is a modular monolith. Detection decisions come from Java rules and 
 - [ ] Controlled response and audit history
 - [ ] React dashboard and event simulator
 
-## Technology
+## Dashboard\n\nThe React dashboard lives in `frontend/`. Start the API first, then run:\n\n```bash\ncd frontend\nnpm install\nnpm run dev\n```\n\nOpen `http://localhost:5173`. Set `VITE_API_BASE_URL` in `frontend/.env` when the API is hosted somewhere other than `http://localhost:8080/api/v1`. Configure the backend `CORS_ALLOWED_ORIGIN` to the dashboard origin before deployment.\n\n## Technology
 
 Java 21 · Spring Boot 3 · Spring Security · Spring Data JPA · MySQL 8 · Flyway · JJWT · JUnit 5 · Mockito
 

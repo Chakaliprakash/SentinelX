@@ -1,17 +1,19 @@
-name: Backend CI
+name: Backend and frontend CI
 
 on:
   push:
     paths:
       - "backend/**"
+      - "frontend/**"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "frontend/**"
       - ".github/workflows/backend-ci.yml"
 
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -27,3 +29,20 @@ jobs:
       - name: Run backend tests
         working-directory: backend
         run: mvn --batch-mode --no-transfer-progress test
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies and build dashboard
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build
