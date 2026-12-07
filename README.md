@@ -2,25 +2,26 @@
 
 **Intelligent Cyber Attack Detection & Response Platform**
 
-SentinelX is a Java-first security monitoring platform for applications you own or are authorized to test. It collects security events, evaluates deterministic detection rules, raises explainable alerts, and gives analysts a place to investigate suspicious activity.
+SentinelX is a Java-first security monitoring platform for applications you own or are authorized to test. It collects security events, evaluates deterministic detection rules, builds actor behaviour baselines, raises explainable alerts, and gives analysts a place to investigate suspicious activity.
 
 The backend is a modular monolith. Detection decisions come from Java rules and event history. AI-assisted incident explanations are optional and will never be the authority for detection or response.
 
 ## Current status
 
-**Backend foundation and first detection rule are in progress.**
+**Backend detection and behaviour profiling are under active development.**
 
 - [x] Java 21 / Spring Boot 3 Maven project
 - [x] MySQL schema managed with Flyway
 - [x] JWT authentication and role-based access
 - [x] Secure first-admin provisioning through environment settings
 - [x] Monitored application registration and one-time API keys
-- [x] API-key protected event ingestion
-- [x] Event validation and sensitive metadata rejection
-- [x] Persistent failed-login burst detection
+- [x] API-key protected event ingestion and metadata validation
+- [x] Persistent failed-login burst and login-sequence detection
 - [x] Alert listing and status updates
-- [ ] Additional detection rules and event correlation
-- [ ] Behavioral anomaly detection and attack graph analysis
+- [x] Per-actor request-volume baselines and statistical anomaly scoring
+- [x] Read-only behaviour anomaly API
+- [ ] Event idempotency and retention policy
+- [ ] Broader incident correlation and attack graph analysis
 - [ ] Explainable risk scoring and controlled response
 - [ ] React dashboard and event simulator
 

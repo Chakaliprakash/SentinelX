@@ -22,9 +22,11 @@
 - [x] Failed-login then successful-login sequence detection
 - [x] Deduplicated detection alerts
 - [x] Alert listing and analyst status updates
+- [x] Per-actor, per-application request-volume profiles
+- [x] Minimum-sample Z-score anomaly scoring
+- [x] Behaviour anomaly listing API
 - [ ] More detection rules and configurable rule management
 - [ ] Incident lifecycle and multi-event correlation
-- [ ] Behavior profiles and anomaly scoring
 - [ ] Attack graph nodes, edges and BFS/DFS path analysis
 - [ ] Explainable risk scoring
 

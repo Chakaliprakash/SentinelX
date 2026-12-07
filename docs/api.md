@@ -14,27 +14,17 @@ The first ADMIN is created from `SENTINELX_ADMIN_EMAIL`, `SENTINELX_ADMIN_PASSWO
 
 All application-management endpoints require a JWT.
 
-### Register an application
+- `POST /applications` — ADMIN only. Body: `{"name":"Local Demo API"}`.
+- `GET /applications` — ADMIN or ANALYST.
+- `PATCH /applications/{id}/disable` — ADMIN only.
 
-`POST /applications` — ADMIN only.
-
-```json
-{ "name": "Local Demo API" }
-```
-
-The response contains an `ingestionKey`. Save it immediately; the raw key is shown only once. SentinelX stores its SHA-256 hash.
-
-### List applications
-
-`GET /applications` — ADMIN or ANALYST.
-
-### Disable an application
-
-`PATCH /applications/{id}/disable` — ADMIN only.
+The create response contains an `ingestionKey`. Save it immediately; the raw key is shown only once. SentinelX stores its SHA-256 hash.
 
 ## Event ingestion
 
 `POST /events/ingest` — send the application key in the `X-SentinelX-Key` header. A JWT is not used for this endpoint.
+
+Example authentication event:
 
 ```json
 {
@@ -53,14 +43,16 @@ The response contains an `ingestionKey`. Save it immediately; the raw key is sho
 }
 ```
 
-The application ID comes from the authenticated key, never from the request body. Do not send passwords, tokens, cookies, authorization headers, API keys or raw session secrets in metadata. Sensitive metadata keys are rejected.
+For request-volume profiling, send `API_REQUEST` or `HTTP_REQUEST` events with a stable `actorId`. Each event represents one request. The application ID comes from the authenticated key, never from the request body.
+
+Do not send passwords, tokens, cookies, authorization headers, API keys or raw session secrets in metadata. Sensitive metadata keys are rejected. Metadata is limited to 8 KB, and timestamps more than 60 seconds in the future are rejected.
 
 ### Read events
 
 - `GET /events?page=0&size=25` — ADMIN, ANALYST or VIEWER.
 - `GET /events/actor/{actorId}` — ADMIN or ANALYST.
 
-Page size is limited to 100. Events more than 60 seconds in the future are rejected.
+Page size is limited to 100.
 
 ## Alerts
 
@@ -75,7 +67,19 @@ Status request:
 
 Allowed states are `OPEN`, `ACKNOWLEDGED` and `RESOLVED`.
 
-The enabled rules currently detect two patterns:\n\n- Five or more `LOGIN_FAILED` events from the same source IP for one monitored application within five minutes.\n- A `LOGIN_SUCCESS` event for an actor who had at least three `LOGIN_FAILED` events in the previous ten minutes.\n\nAlerts are deduplicated within a fixed time bucket. These are starter heuristics; tune thresholds against the traffic of the monitored application before using them operationally.
+The enabled rules currently detect:
+- Five or more `LOGIN_FAILED` events from the same source IP for one monitored application within five minutes.
+- A `LOGIN_SUCCESS` event for an actor who had at least three `LOGIN_FAILED` events in the previous ten minutes.
+
+Alerts are deduplicated within a fixed time bucket. These are starter heuristics; tune thresholds against the traffic of the monitored application before using them operationally.
+
+## Behavioral anomalies
+
+- `GET /behavior/anomalies?page=0&size=25` — ADMIN, ANALYST or VIEWER.
+
+SentinelX maintains a separate one-minute request-volume baseline for each actor and monitored application. It uses completed minute counts and requires at least 20 samples before scoring. An anomaly is recorded when the current count is at least three standard deviations above the actor's baseline. A zero-variance baseline is skipped rather than producing an unreliable score.
+
+The response includes the observed count, baseline sample count, average, standard deviation, Z-score and a plain-language explanation. This is a starter statistical signal, not proof of an attack; investigate it alongside the event timeline.
 
 ## Operational notes
 
