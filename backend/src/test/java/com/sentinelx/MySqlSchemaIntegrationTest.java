@@ -3,33 +3,19 @@ package com.sentinelx;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
-@Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:mysql://localhost:3306/sentinelx?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+        "spring.datasource.username=root",
+        "spring.datasource.password=sentinelx_ci",
+        "security.jwt.secret=c2VudGluZWx4LXRlc3Qta2V5LXNlY3JldC1mb3ItaW50ZWdyYXRpb24="
+})
+@EnabledIfSystemProperty(named = "sentinelx.mysql.integration", matches = "true")
 class MySqlSchemaIntegrationTest {
-    @Container
-    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
-            .withDatabaseName("sentinelx")
-            .withUsername("sentinelx_test")
-            .withPassword("sentinelx_test");
-
-    @DynamicPropertySource
-    static void databaseProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
-        registry.add("spring.datasource.username", MYSQL::getUsername);
-        registry.add("spring.datasource.password", MYSQL::getPassword);
-        registry.add("security.jwt.secret", () ->
-                "c2VudGluZWx4LXRlc3Qta2V5LXNlY3JldC1mb3ItaW50ZWdyYXRpb24=");
-    }
-
     @Autowired
     private JdbcTemplate jdbc;
 
