@@ -1,52 +1,36 @@
 # Development Roadmap
 
-## Phase 1 — Foundation
-- [x] Repository and project documentation
+## Foundation
 - [x] Java 21 / Spring Boot Maven project
 - [x] MySQL and Flyway baseline schema
-- [x] Initial security boundary and status endpoint
-- [ ] Dashboard-user registration and authentication
-- [ ] Role-based authorization tests
+- [x] JWT login and role-based request authorization
+- [x] Account registration, current-user endpoint and validation
+- [x] GitHub Actions test workflow
 
-## Phase 2 — Event ingestion
-- [ ] Monitored application registration
-- [ ] Hashed ingestion credentials and rotation
-- [ ] Validated event ingestion API
-- [ ] Idempotency and event persistence
-- [ ] Search, filters and pagination
+## Event collection
+- [x] Security event ingestion endpoint
+- [x] Event validation and metadata size limit
+- [x] Paginated event listing
+- [ ] Monitored application registration and per-application ingestion credentials
+- [ ] Event idempotency and retention policy
 
-## Phase 3 — Detection
-- [ ] Rule model and rule evaluation interface
-- [ ] Sliding-window request-rate detector
-- [ ] Authentication failure detector
-- [ ] Authorization violation detector
-- [ ] Detection match persistence
+## Detection and investigation
+- [x] Sliding-window detection algorithm and unit tests
+- [ ] Persist detection rules and matches
+- [ ] Brute-force and authorization-failure rules
+- [ ] Event correlation and incident lifecycle
+- [ ] Behavior profiles and anomaly scoring
+- [ ] Attack graph nodes, edges and BFS/DFS path analysis
+- [ ] Explainable risk scoring
 
-## Phase 4 — Behavior and correlation
-- [ ] Activity aggregates and baseline snapshots
-- [ ] Statistical anomaly scoring
-- [ ] Correlation windows and incident grouping
-
-## Phase 5 — Attack graph and risk
-- [ ] Typed graph nodes and edges
-- [ ] BFS / DFS path discovery
-- [ ] Weighted path risk
-- [ ] Explainable incident risk score
-
-## Phase 6 — Response
-- [ ] Analyst approval workflow
-- [ ] Session revocation adapter
-- [ ] Idempotent action execution
-- [ ] Append-only audit history
-
-## Phase 7 — User experience
-- [ ] React dashboard
-- [ ] Incident timeline and evidence view
-- [ ] Attack graph visualization
-- [ ] Analytics and AI-assisted explanations
-
-## Phase 8 — Quality and delivery
-- [ ] Integration tests with Testcontainers
+## Response and dashboard
+- [ ] Analyst approval workflow and audit history
+- [ ] Safe response adapters
+- [ ] React dashboard and event timeline
 - [ ] Simulator scenarios and false-positive checks
-- [ ] Docker Compose and CI
+- [ ] Optional Gemini incident explanations
+
+## Delivery
+- [ ] Integration tests with Testcontainers
+- [ ] Docker Compose and CI database service
 - [ ] Deployment and operating guide
