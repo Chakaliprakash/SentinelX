@@ -256,7 +256,14 @@ function App() {
     <aside className="sidebar">
       <div className="brand-row"><div className="brand-mark">S<span>✳</span></div><div><strong>sentinel<span>x</span></strong><small>SECURITY OPERATIONS</small></div></div>
       <div className="workspace-label">WORKSPACE</div>
-      <nav>{sections.map(([id, label, icon]) => <button key={id} className={active === id ? "nav-item active" : "nav-item"} onClick={() => { setActive(id); setError(""); }}><span className="nav-icon">{icon}</span>{label}{id === "alerts" && counts.alerts > 0 && <b>{counts.alerts}</b>}</button>)}</nav>
+      <nav>{sections.filter(([id]) => {
+        const roles = auth.roles || [];
+        const admin = roles.includes("ADMIN") || roles.includes("ROLE_ADMIN");
+        const analyst = roles.includes("ANALYST") || roles.includes("ROLE_ANALYST");
+        if (id === "applications" || id === "responses") return admin || analyst;
+        if (id === "audit") return admin;
+        return true;
+      }).map(([id, label, icon]) => <button key={id} className={active === id ? "nav-item active" : "nav-item"} onClick={() => { setActive(id); setError(""); }}><span className="nav-icon">{icon}</span>{label}{id === "alerts" && counts.alerts > 0 && <b>{counts.alerts}</b>}</button>)}</nav>
       <div className="sidebar-bottom">
         <div className="connection"><i /> API connection ready</div>
         <div className="user-row"><div className="avatar">{(auth.fullName || auth.email || "S").slice(0,1).toUpperCase()}</div><div className="user-meta"><strong>{auth.fullName || auth.email}</strong><small>{(auth.roles || []).join(" · ")}</small></div><button className="logout" onClick={logout} title="Sign out">↗</button></div>
