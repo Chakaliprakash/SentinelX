@@ -6,7 +6,7 @@
 - [x] JWT login and role-based request authorization
 - [x] Account registration, current-user endpoint and validation
 - [x] Environment-based first-admin provisioning
-- [x] GitHub Actions test workflow
+- [x] GitHub Actions backend and frontend workflow
 
 ## Event collection
 - [x] Monitored application registration
@@ -23,10 +23,10 @@
 - [x] Failed-login then successful-login sequence detection
 - [x] Deduplicated detection alerts
 - [x] Alert listing and analyst status updates
+- [x] Configurable detection rule management
 - [x] Per-actor, per-application request-volume profiles
 - [x] Minimum-sample Z-score anomaly scoring
 - [x] Behaviour anomaly listing API
-- [ ] More detection rules and configurable rule management
 - [x] Group detection matches into active incidents by application and subject
 - [x] Incident status workflow and status-change audit records
 - [ ] Broader multi-actor incident correlation
@@ -39,13 +39,13 @@
 - [x] Analyst response request queue with admin approval/rejection
 - [x] Audit trail for incident and response-request changes
 - [ ] Safe response adapters (approval does not execute actions)
-- [ ] React dashboard and event timeline
-- [x] JDK-only normal and burst event simulator
+- [x] React dashboard for current backend workflows
+- [x] Normal, burst, brute-force and login-sequence simulator scenarios
 - [ ] Additional simulator scenarios and false-positive checks
 - [ ] Optional Gemini incident explanations
 
 ## Delivery
-- [x] Testcontainers MySQL schema integration test
+- [x] MySQL schema integration test in CI
 - [ ] Broader repository and API integration tests
-- [ ] Docker Compose and CI database service
+- [ ] Docker Compose and CI database service documentation
 - [ ] Deployment and operating guide
