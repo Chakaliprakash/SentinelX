@@ -11,34 +11,24 @@ public class ResponseRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @Column(name = "incident_id", nullable = false)
     private Long incidentId;
-
     @Column(name = "action_type", nullable = false, length = 40)
     private String actionType;
-
     @Column(name = "target_reference", nullable = false, length = 160)
     private String targetReference;
-
     @Column(nullable = false, length = 500)
     private String justification;
-
     @Column(nullable = false, length = 20)
     private String status = "PENDING";
-
     @Column(name = "requested_by", nullable = false, length = 190)
     private String requestedBy;
-
     @Column(name = "reviewed_by", length = 190)
     private String reviewedBy;
-
     @Column(name = "review_note", length = 500)
     private String reviewNote;
-
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
-
     @Column(name = "reviewed_at")
     private Instant reviewedAt;
 
@@ -54,6 +44,10 @@ public class ResponseRequest {
     }
 
     public void review(String decision, String reviewer, String note) {
+        if (requestedBy.equalsIgnoreCase(reviewer)) {
+            throw new IllegalArgumentException(
+                    "The requester cannot approve or reject their own response request");
+        }
         if (!"PENDING".equals(status)) {
             throw new IllegalArgumentException("Only pending response requests can be reviewed");
         }
