@@ -7,7 +7,10 @@ const sections = [
   ["events", "Event stream", "≋"],
   ["behavior", "Behaviour", "⌁"],
   ["attack", "Attack paths", "⌘"],
-  ["risk", "Risk assessment", "◎"]
+  ["risk", "Risk assessment", "◎"],
+  ["incidents", "Incidents", "▣"],
+  ["responses", "Response queue", "⚑"],
+  ["audit", "Audit trail", "≡"]
 ];
 
 async function request(path, token, options = {}) {
@@ -97,7 +100,7 @@ function App() {
     return saved ? JSON.parse(saved) : null;
   });
   const [active, setActive] = useState("overview");
-  const [data, setData] = useState({ alerts: [], events: [], behavior: [] });
+  const [data, setData] = useState({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [applicationId, setApplicationId] = useState("1");
@@ -113,12 +116,19 @@ function App() {
     setError("");
     try {
       if (active === "overview") {
-        const [alerts, events, behavior] = await Promise.all([
+        const [alerts, events, behavior, incidents] = await Promise.all([
           request("/alerts?page=0&size=8", token),
           request("/events?page=0&size=8", token),
-          request("/behavior/anomalies?page=0&size=8", token)
+          request("/behavior/anomalies?page=0&size=8", token),
+          request("/incidents?page=0&size=8", token)
         ]);
-        setData({ alerts: alerts.content || [], events: events.content || [], behavior: behavior.content || [] });
+        setData(previous => ({
+          ...previous,
+          alerts: alerts.content || [],
+          events: events.content || [],
+          behavior: behavior.content || [],
+          incidents: incidents.content || []
+        }));
       } else if (active === "alerts") {
         const result = await request("/alerts?page=0&size=50", token);
         setData(previous => ({ ...previous, alerts: result.content || [] }));
@@ -128,6 +138,15 @@ function App() {
       } else if (active === "behavior") {
         const result = await request("/behavior/anomalies?page=0&size=50", token);
         setData(previous => ({ ...previous, behavior: result.content || [] }));
+      } else if (active === "incidents") {
+        const result = await request("/incidents?page=0&size=50", token);
+        setData(previous => ({ ...previous, incidents: result.content || [] }));
+      } else if (active === "responses") {
+        const result = await request("/response-requests?page=0&size=50", token);
+        setData(previous => ({ ...previous, responses: result.content || [] }));
+      } else if (active === "audit") {
+        const result = await request("/audit-logs?page=0&size=50", token);
+        setData(previous => ({ ...previous, audit: result.content || [] }));
       }
     } catch (err) {
       setError(err.message);
@@ -146,7 +165,7 @@ function App() {
   function logout() {
     sessionStorage.removeItem("sentinelx-auth");
     setAuth(null);
-    setData({ alerts: [], events: [], behavior: [] });
+    setData({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [] });
   }
 
   async function findAttackPath(event) {
@@ -169,6 +188,41 @@ function App() {
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
   }
+
+  async function updateIncidentStatus(id, status) {
+    try {
+      await request(`/incidents/${id}/status`, token, {
+        method: "PATCH", body: JSON.stringify({ status })
+      });
+      await load();
+    } catch (err) { setError(err.message); }
+  }
+
+  async function requestResponse(incidentId, payload) {
+    try {
+      await request(`/incidents/${incidentId}/response-requests`, token, {
+        method: "POST", body: JSON.stringify(payload)
+      });
+      setActive("responses");
+      const result = await request("/response-requests?page=0&size=50", token);
+      setData(previous => ({ ...previous, responses: result.content || [] }));
+    } catch (err) { setError(err.message); }
+  }
+
+  async function reviewResponse(id, decision) {
+    try {
+      await request(`/response-requests/${id}/review`, token, {
+        method: "PATCH",
+        body: JSON.stringify({
+          decision,
+          note: decision === "APPROVED" ? "Approved after analyst review." : "Rejected after review."
+        })
+      });
+      await load();
+    } catch (err) { setError(err.message); }
+  }
+
+  const isAdmin = (auth.roles || []).some(role => role === "ADMIN" || role === "ROLE_ADMIN");
 
   const counts = useMemo(() => ({
     alerts: data.alerts.filter(item => item.status === "OPEN").length,
@@ -205,6 +259,9 @@ function App() {
         {active === "alerts" && <Alerts items={data.alerts} />}
         {active === "events" && <Events items={data.events} />}
         {active === "behavior" && <Behavior items={data.behavior} />}
+        {active === "incidents" && <Incidents items={data.incidents} onStatus={updateIncidentStatus} onRequest={requestResponse} />}
+        {active === "responses" && <ResponseQueue items={data.responses} isAdmin={isAdmin} onReview={reviewResponse} />}
+        {active === "audit" && <AuditLogs items={data.audit} />}
         {(active === "attack" || active === "risk") && <div className="analysis-layout">
           <form className="query-card" onSubmit={active === "attack" ? findAttackPath : assessRisk}>
             <div className="card-heading"><div><p className="eyebrow">INVESTIGATION INPUT</p><h3>{active === "attack" ? "Trace actor activity" : "Assess actor risk"}</h3></div><span className="card-icon">{active === "attack" ? "⌘" : "◎"}</span></div>
@@ -227,7 +284,10 @@ function pageDescription(active) {
     events: "Inspect normalized security telemetry received from monitored applications.",
     behavior: "Find request-volume deviations against each actor's learned baseline.",
     attack: "Follow event-backed relationships between actors, sessions and endpoints.",
-    risk: "Understand the signals contributing to an actor's current risk score."
+    risk: "Understand the signals contributing to an actor's current risk score.",
+    incidents: "Group related detections and track investigation progress.",
+    responses: "Review proposed defensive actions before any external execution.",
+    audit: "Review administrative decisions and response approval history."
   })[active];
 }
 
@@ -272,6 +332,50 @@ function AttackResult({ result }) {
 function RiskResult({ result }) {
   if (!result) return <div className="result-placeholder"><div className="placeholder-icon">◎</div><h3>Risk assessment will appear here</h3><p>The score combines behaviour, alert severity, failed logins and recent request volume.</p></div>;
   return <section className="panel result-panel"><div className="risk-score"><div><p className="eyebrow">ACTOR RISK SCORE</p><strong>{result.score}<small>/100</small></strong><Severity value={result.level} /></div><div className="risk-ring" style={{ "--score": `${result.score * 3.6}deg` }}><span>{result.score}</span></div></div><p className="result-explanation">{result.explanation}</p><div className="factor-list">{result.factors.map(factor => <div className="factor" key={factor.name}><div><strong>{factor.name}</strong><small>{factor.evidence}</small></div><div className="factor-value"><b>{factor.value}</b><small>{Math.round(factor.weight * 100)}% weight</small></div><div className="factor-track"><i style={{ width: `${factor.value}%` }} /></div></div>)}</div></section>;
+}
+
+
+function Incidents({ items, onStatus, onRequest }) {
+  const [selected, setSelected] = useState(null);
+  const [actionType, setActionType] = useState("REVOKE_SESSION");
+  const [targetReference, setTargetReference] = useState("");
+  const [justification, setJustification] = useState("");
+
+  if (!items.length) return <Empty title="No incidents yet" detail="Incidents are created when detection rules produce matching evidence." />;
+
+  async function submit(event) {
+    event.preventDefault();
+    await onRequest(selected, { actionType, targetReference, justification });
+    setSelected(null);
+    setTargetReference("");
+    setJustification("");
+  }
+
+  return <div className="incident-list">{items.map(item => <article className="incident-card" key={item.id}>
+    <div className="incident-head"><div><p className="eyebrow">INCIDENT #{item.id} · APP {item.applicationId}</p><h3>{item.title}</h3><small>{item.subjectKey} · {item.detectionCount} linked detections</small></div><Severity value={item.severity} /></div>
+    <div className="incident-meta"><span>Status: <b>{item.status}</b></span><span>Last activity: {formatDate(item.lastSeen)}</span></div>
+    <div className="incident-actions">
+      <button onClick={() => onStatus(item.id, "INVESTIGATING")}>Mark investigating</button>
+      <button onClick={() => onStatus(item.id, "RESOLVED")}>Resolve</button>
+      <button className="request-action" onClick={() => setSelected(selected === item.id ? null : item.id)}>Request response</button>
+    </div>
+    {selected === item.id && <form className="response-form" onSubmit={submit}>
+      <label>Proposed action<select value={actionType} onChange={e => setActionType(e.target.value)}><option value="REVOKE_SESSION">Revoke session</option><option value="DISABLE_ACCOUNT_TEMPORARILY">Temporarily disable account</option><option value="BLOCK_SOURCE_IP">Block source IP</option></select></label>
+      <label>Target reference<input value={targetReference} onChange={e => setTargetReference(e.target.value)} required maxLength={160} placeholder="Opaque session, account or IP reference" /></label>
+      <label>Reason for request<textarea value={justification} onChange={e => setJustification(e.target.value)} required minLength={20} maxLength={500} placeholder="Explain the evidence supporting this action…" /></label>
+      <button className="primary-button" disabled={justification.trim().length < 20}>Submit for approval →</button>
+    </form>}
+  </article>)}</div>;
+}
+
+function ResponseQueue({ items, isAdmin, onReview }) {
+  if (!items.length) return <Empty title="No response requests" detail="Proposed defensive actions from incident investigations will appear here." />;
+  return <section className="panel"><div className="table-wrap"><table><thead><tr><th>PROPOSAL</th><th>TARGET</th><th>REQUESTED BY</th><th>STATUS</th><th>REVIEW</th></tr></thead><tbody>{items.map(item => <tr key={item.id}><td><strong>{item.actionType.replaceAll("_", " ")}</strong><small>Incident #{item.incidentId}</small></td><td>{item.targetReference}</td><td>{item.requestedBy}</td><td>{item.status}</td><td>{isAdmin && item.status === "PENDING" ? <div className="review-actions"><button onClick={() => onReview(item.id, "APPROVED")}>Approve</button><button onClick={() => onReview(item.id, "REJECTED")}>Reject</button></div> : item.reviewedBy || "—"}</td></tr>)}</tbody></table></div><p className="muted">Approval records a decision only. It does not execute a session, account or network change.</p></section>;
+}
+
+function AuditLogs({ items }) {
+  if (!items.length) return <Empty title="No audit activity" detail="Incident and response review decisions will be recorded here." />;
+  return <section className="panel"><div className="table-wrap"><table><thead><tr><th>TIME</th><th>ACTOR</th><th>ACTION</th><th>ENTITY</th><th>DETAILS</th></tr></thead><tbody>{items.map(item => <tr key={item.id}><td>{formatDate(item.createdAt)}</td><td>{item.actorEmail}</td><td><strong>{item.action}</strong></td><td>{item.entityType} #{item.entityId}</td><td>{item.details || "—"}</td></tr>)}</tbody></table></div></section>;
 }
 
 function formatDate(value) {
