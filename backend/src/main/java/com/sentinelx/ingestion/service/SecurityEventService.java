@@ -1,7 +1,9 @@
 package com.sentinelx.ingestion.service;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,6 +18,10 @@ import com.sentinelx.ingestion.repository.SecurityEventRepository;
 @Service
 public class SecurityEventService {
     private static final int MAX_METADATA_LENGTH = 8_192;
+    private static final Set<String> SENSITIVE_KEYS = Set.of(
+            "password", "passwd", "token", "accesstoken", "refreshtoken",
+            "authorization", "cookie", "set-cookie", "secret", "apikey",
+            "credential", "credentials");
 
     private final SecurityEventRepository events;
     private final ObjectMapper objectMapper;
@@ -26,14 +32,14 @@ public class SecurityEventService {
     }
 
     @Transactional
-    public SecurityEvent ingest(SecurityEventRequest request) {
+    public SecurityEvent ingest(SecurityEventRequest request, Long applicationId) {
         if (request.occurredAt().isAfter(Instant.now().plusSeconds(60))) {
             throw new IllegalArgumentException("Event timestamp cannot be in the future");
         }
 
         String metadata = serializeMetadata(request.metadata());
         return events.save(new SecurityEvent(
-                request.applicationId(),
+                applicationId,
                 request.eventType().trim().toUpperCase(),
                 clean(request.actorId()),
                 clean(request.sourceIp()),
@@ -56,12 +62,12 @@ public class SecurityEventService {
     @Transactional(readOnly = true)
     public Page<SecurityEvent> byActor(String actorId, int page, int size) {
         validatePage(page, size);
-        return events.findByActorIdOrderByOccurredAtDesc(actorId,
-                PageRequest.of(page, size));
+        return events.findByActorIdOrderByOccurredAtDesc(actorId, PageRequest.of(page, size));
     }
 
     private String serializeMetadata(Map<String, Object> metadata) {
         if (metadata == null || metadata.isEmpty()) return "{}";
+        rejectSensitiveValues(metadata);
         try {
             String json = objectMapper.writeValueAsString(metadata);
             if (json.length() > MAX_METADATA_LENGTH) {
@@ -70,6 +76,20 @@ public class SecurityEventService {
             return json;
         } catch (JsonProcessingException exception) {
             throw new IllegalArgumentException("Event metadata must be valid JSON");
+        }
+    }
+
+    private void rejectSensitiveValues(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                String key = String.valueOf(entry.getKey()).toLowerCase().replaceAll("[^a-z]", "");
+                if (SENSITIVE_KEYS.contains(key)) {
+                    throw new IllegalArgumentException("Sensitive fields must not be included in event metadata");
+                }
+                rejectSensitiveValues(entry.getValue());
+            }
+        } else if (value instanceof List<?> list) {
+            list.forEach(this::rejectSensitiveValues);
         }
     }
 

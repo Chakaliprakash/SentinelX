@@ -5,7 +5,6 @@ import java.util.Map;
 import jakarta.validation.constraints.*;
 
 public record SecurityEventRequest(
-        @NotNull @Positive Long applicationId,
         @NotBlank @Size(max = 60) String eventType,
         @Size(max = 120) String actorId,
         @Size(max = 45) String sourceIp,

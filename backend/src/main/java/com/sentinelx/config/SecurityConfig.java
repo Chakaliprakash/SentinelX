@@ -1,6 +1,7 @@
 package com.sentinelx.config;
 
 import com.sentinelx.auth.security.JwtAuthenticationFilter;
+import com.sentinelx.ingestion.security.ApplicationKeyAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -19,9 +20,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
     private final JwtAuthenticationFilter jwtFilter;
+    private final ApplicationKeyAuthenticationFilter applicationKeyFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
+    public SecurityConfig(JwtAuthenticationFilter jwtFilter,
+                          ApplicationKeyAuthenticationFilter applicationKeyFilter) {
         this.jwtFilter = jwtFilter;
+        this.applicationKeyFilter = applicationKeyFilter;
     }
 
     @Bean
@@ -30,8 +34,10 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/actuator/health", "/api/v1/system/status").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
+                                "/api/v1/auth/login", "/api/v1/events/ingest").permitAll()
                         .anyRequest().authenticated())
+                .addFilterBefore(applicationKeyFilter, JwtAuthenticationFilter.class)
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

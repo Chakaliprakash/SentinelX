@@ -4,8 +4,10 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import com.sentinelx.application.model.MonitoredApplication;
 import com.sentinelx.ingestion.dto.SecurityEventRequest;
 import com.sentinelx.ingestion.model.SecurityEvent;
 import com.sentinelx.ingestion.service.SecurityEventService;
@@ -21,9 +23,10 @@ public class SecurityEventController {
 
     @PostMapping("/ingest")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
-    public SecurityEvent ingest(@Valid @RequestBody SecurityEventRequest request) {
-        return service.ingest(request);
+    @PreAuthorize("hasRole('INGESTOR')")
+    public SecurityEvent ingest(@AuthenticationPrincipal MonitoredApplication application,
+                                @Valid @RequestBody SecurityEventRequest request) {
+        return service.ingest(request, application.getId());
     }
 
     @GetMapping
