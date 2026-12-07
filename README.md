@@ -20,9 +20,9 @@ The backend is a modular monolith. Detection decisions come from Java rules and 
 - [x] Alert listing and status updates
 - [x] Per-actor request-volume baselines and statistical anomaly scoring
 - [x] Read-only behaviour anomaly API
-- [x] Event-backed attack graph and BFS path analysis
+- [x] Event-backed attack graph and BFS path analysis\n- [x] Explainable weighted actor risk scoring API
 - [ ] Event idempotency and retention policy
-- [ ] Incident lifecycle and explainable risk scoring
+- [ ] Incident lifecycle and evidence correlation
 - [ ] Controlled response and audit history
 - [ ] React dashboard and event simulator
 

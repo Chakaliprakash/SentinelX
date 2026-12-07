@@ -30,7 +30,7 @@
 - [x] Observed attack graph nodes and event-backed relationships
 - [x] BFS shortest-path analysis over observed actor activity
 - [ ] DFS exploration and multi-actor lateral movement analysis
-- [ ] Explainable risk scoring
+- [x] Explainable weighted actor risk scoring API
 
 ## Response and dashboard
 - [ ] Analyst approval workflow and audit history

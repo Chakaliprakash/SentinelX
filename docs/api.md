@@ -90,6 +90,14 @@ SentinelX builds a graph from up to 500 chronological events for the selected ac
 
 These paths describe recorded telemetry only. They do not prove exploitation, establish authorization, or infer access that was not observed. A missing path means the selected event history did not contain the requested relationship.
 
+## Risk assessment
+
+- `GET /risk/actors/{actorId}?applicationId=1` — ADMIN, ANALYST or VIEWER.
+
+The response includes a 0–100 score, LOW/MEDIUM/HIGH/CRITICAL triage level, each factor's normalized value and weight, and the evidence used. The starter weights are behaviour deviation 30%, latest open/acknowledged actor alert severity 30%, failed logins in the previous 15 minutes 25%, and request volume in the previous five minutes 15%.
+
+Risk thresholds are starter triage settings, not universal security standards. A score is not proof of malicious activity and must not trigger a disruptive response by itself.
+
 ## Operational notes
 
 - JWT access tokens expire after 15 minutes by default.

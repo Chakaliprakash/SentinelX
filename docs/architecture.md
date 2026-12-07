@@ -24,7 +24,7 @@ SentinelX is a modular monolith. Modules communicate through application service
 - detection: deterministic rules and detection matches.
 - behavior: user activity baselines and statistical deviations.
 - attackgraph: event-backed nodes, relationships and BFS path analysis.
-- risk: explainable risk calculation.
+- risk: weighted actor risk assessment with factor-level evidence.
 - incident: incident lifecycle and evidence.
 - response: approval workflow and controlled action executors.
 - audit: append-only administrative history.
