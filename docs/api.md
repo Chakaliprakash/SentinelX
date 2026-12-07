@@ -111,6 +111,27 @@ Status body:
 
 Allowed incident statuses are `OPEN`, `INVESTIGATING` and `RESOLVED`. Detection matches for the same monitored application and subject are grouped into an active incident. A resolved incident is not reopened by later detections; a new incident is created instead. Status changes are written to the audit log.
 
+## Controlled response requests
+
+Response actions are approval records only. SentinelX does not execute account, session or network changes automatically.
+
+- `POST /incidents/{incidentId}/response-requests` — ADMIN or ANALYST.
+- `GET /response-requests?page=0&size=25` — ADMIN or ANALYST.
+- `PATCH /response-requests/{id}/review` — ADMIN only.
+- `GET /audit-logs?page=0&size=25` — ADMIN only.
+
+Create request body:
+
+```json
+{
+  "actionType": "REVOKE_SESSION",
+  "targetReference": "opaque-session-reference",
+  "justification": "The session is linked to a confirmed suspicious login sequence."
+}
+```
+
+Allowed action types are `REVOKE_SESSION`, `DISABLE_ACCOUNT_TEMPORARILY` and `BLOCK_SOURCE_IP`. Requests start as `PENDING`. An ADMIN may review them with `{"decision":"APPROVED","note":"Reviewed the evidence."}` or `{"decision":"REJECTED","note":"Insufficient evidence."}`. Approval changes the request state only; an external response adapter must be added and separately authorized before any real action can run. Every request and review is audited.
+
 ## Operational notes
 
 - JWT access tokens expire after 15 minutes by default.

@@ -33,8 +33,8 @@
 - [x] Explainable weighted actor risk scoring API
 
 ## Response and dashboard
-- [ ] Analyst approval workflow for response requests\n- [x] Audit trail for incident status changes
-- [ ] Safe response adapters
+- [x] Analyst response request queue with admin approval/rejection\n- [x] Audit trail for incident and response-request changes
+- [ ] Safe response adapters (approval does not execute actions)
 - [ ] React dashboard and event timeline
 - [ ] Simulator scenarios and false-positive checks
 - [ ] Optional Gemini incident explanations
