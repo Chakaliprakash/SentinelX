@@ -37,16 +37,19 @@ public class DetectionEngine {
     }
 
     private void evaluateRule(DetectionRule rule, SecurityEvent event) {
-        String value = "SOURCE_IP".equals(rule.getMatchField())
-                ? event.getSourceIp() : event.getActorId();
+        boolean byIp = "SOURCE_IP".equals(rule.getMatchField());
+        String value = byIp ? event.getSourceIp() : event.getActorId();
         if (value == null || value.isBlank()) return;
 
+        String countedEventType = rule.getCorrelationEventType() == null
+                ? rule.getEventType() : rule.getCorrelationEventType();
         Instant windowStart = event.getOccurredAt().minusSeconds(rule.getWindowSeconds());
-        long count = "SOURCE_IP".equals(rule.getMatchField())
+
+        long count = byIp
                 ? events.countByApplicationIdAndEventTypeAndSourceIpAndOccurredAtAfterAndOccurredAtLessThanEqual(
-                        event.getApplicationId(), rule.getEventType(), value, windowStart, event.getOccurredAt())
+                        event.getApplicationId(), countedEventType, value, windowStart, event.getOccurredAt())
                 : events.countByApplicationIdAndEventTypeAndActorIdAndOccurredAtAfterAndOccurredAtLessThanEqual(
-                        event.getApplicationId(), rule.getEventType(), value, windowStart, event.getOccurredAt());
+                        event.getApplicationId(), countedEventType, value, windowStart, event.getOccurredAt());
 
         if (count < rule.getThresholdCount()) return;
 
@@ -56,8 +59,11 @@ public class DetectionEngine {
                 + "|" + subjectKey + "|" + bucket);
         if (matches.existsByDedupKey(dedupKey)) return;
 
-        String summary = count + " " + rule.getEventType().toLowerCase().replace('_', ' ')
-                + " events for " + subjectKey + " within " + rule.getWindowSeconds() + " seconds";
+        String summary = rule.getCorrelationEventType() == null
+                ? count + " " + countedEventType.toLowerCase().replace('_', ' ')
+                    + " events for " + subjectKey + " within " + rule.getWindowSeconds() + " seconds"
+                : "A successful login followed " + count + " failed login attempts for "
+                    + subjectKey + " within " + rule.getWindowSeconds() + " seconds";
 
         matches.save(new DetectionMatch(rule, event.getApplicationId(), event.getId(),
                 dedupKey, subjectKey, (int) count, windowStart, rule.getSeverity(), summary));

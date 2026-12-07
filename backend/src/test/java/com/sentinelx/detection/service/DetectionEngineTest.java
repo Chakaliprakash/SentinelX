@@ -68,4 +68,34 @@ class DetectionEngineTest {
 
         verify(matches, never()).save(any());
     }
+
+    @Test
+    void detectsSuccessfulLoginAfterRepeatedFailuresForTheSameActor() {
+        DetectionRule sequenceRule = mock(DetectionRule.class);
+        when(sequenceRule.getId()).thenReturn(2L);
+        when(sequenceRule.getEventType()).thenReturn("LOGIN_SUCCESS");
+        when(sequenceRule.getCorrelationEventType()).thenReturn("LOGIN_FAILED");
+        when(sequenceRule.getMatchField()).thenReturn("ACTOR_ID");
+        when(sequenceRule.getThresholdCount()).thenReturn(3);
+        when(sequenceRule.getWindowSeconds()).thenReturn(600);
+        when(sequenceRule.getSeverity()).thenReturn("CRITICAL");
+
+        SecurityEvent success = mock(SecurityEvent.class);
+        when(success.getId()).thenReturn(91L);
+        when(success.getApplicationId()).thenReturn(12L);
+        when(success.getEventType()).thenReturn("LOGIN_SUCCESS");
+        when(success.getActorId()).thenReturn("user-42");
+        when(success.getOccurredAt()).thenReturn(Instant.parse("2026-12-07T10:10:00Z"));
+        when(rules.findAllByEnabledTrueAndEventTypeIgnoreCase("LOGIN_SUCCESS"))
+                .thenReturn(List.of(sequenceRule));
+        when(events.countByApplicationIdAndEventTypeAndActorIdAndOccurredAtAfterAndOccurredAtLessThanEqual(
+                12L, "LOGIN_FAILED", "user-42",
+                Instant.parse("2026-12-07T10:00:00Z"), Instant.parse("2026-12-07T10:10:00Z")))
+                .thenReturn(3L);
+        when(matches.existsByDedupKey(any())).thenReturn(false);
+
+        engine.evaluate(success);
+
+        verify(matches).save(any());
+    }
 }

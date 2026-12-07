@@ -18,11 +18,12 @@
 
 ## Detection and investigation
 - [x] Sliding-window detection algorithm and unit tests
-- [x] Persistent login-failure burst rule
+- [x] Persistent failed-login burst rule
+- [x] Failed-login then successful-login sequence detection
 - [x] Deduplicated detection alerts
 - [x] Alert listing and analyst status updates
 - [ ] More detection rules and configurable rule management
-- [ ] Event correlation and incident lifecycle
+- [ ] Incident lifecycle and multi-event correlation
 - [ ] Behavior profiles and anomaly scoring
 - [ ] Attack graph nodes, edges and BFS/DFS path analysis
 - [ ] Explainable risk scoring

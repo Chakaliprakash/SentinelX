@@ -18,6 +18,9 @@ public class DetectionRule {
     @Column(name = "event_type", nullable = false, length = 60)
     private String eventType;
 
+    @Column(name = "correlation_event_type", length = 60)
+    private String correlationEventType;
+
     @Column(name = "match_field", nullable = false, length = 20)
     private String matchField;
 
@@ -39,6 +42,7 @@ public class DetectionRule {
     public String getRuleCode() { return ruleCode; }
     public String getName() { return name; }
     public String getEventType() { return eventType; }
+    public String getCorrelationEventType() { return correlationEventType; }
     public String getMatchField() { return matchField; }
     public int getThresholdCount() { return thresholdCount; }
     public int getWindowSeconds() { return windowSeconds; }
