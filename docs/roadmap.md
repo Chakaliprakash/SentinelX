@@ -27,20 +27,25 @@
 - [x] Minimum-sample Z-score anomaly scoring
 - [x] Behaviour anomaly listing API
 - [ ] More detection rules and configurable rule management
-- [x] Group detection matches into active incidents by application and subject\n- [x] Incident status workflow and status-change audit records\n- [ ] Broader multi-actor incident correlation
+- [x] Group detection matches into active incidents by application and subject
+- [x] Incident status workflow and status-change audit records
+- [ ] Broader multi-actor incident correlation
 - [x] Observed attack graph nodes and event-backed relationships
 - [x] BFS shortest-path analysis over observed actor activity
 - [ ] DFS exploration and multi-actor lateral movement analysis
 - [x] Explainable weighted actor risk scoring API
 
 ## Response and dashboard
-- [x] Analyst response request queue with admin approval/rejection\n- [x] Audit trail for incident and response-request changes
+- [x] Analyst response request queue with admin approval/rejection
+- [x] Audit trail for incident and response-request changes
 - [ ] Safe response adapters (approval does not execute actions)
 - [ ] React dashboard and event timeline
-- [x] JDK-only normal and burst event simulator\n- [ ] Additional simulator scenarios and false-positive checks
+- [x] JDK-only normal and burst event simulator
+- [ ] Additional simulator scenarios and false-positive checks
 - [ ] Optional Gemini incident explanations
 
 ## Delivery
-- [x] Testcontainers MySQL schema integration test\n- [ ] Broader repository and API integration tests
+- [x] Testcontainers MySQL schema integration test
+- [ ] Broader repository and API integration tests
 - [ ] Docker Compose and CI database service
 - [ ] Deployment and operating guide

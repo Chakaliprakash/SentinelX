@@ -73,6 +73,30 @@ The enabled rules currently detect:
 
 Alerts are deduplicated within a fixed time bucket. These are starter heuristics; tune thresholds against the traffic of the monitored application before using them operationally.
 
+## Detection rule management
+
+- `GET /detection-rules` — ADMIN or ANALYST.
+- `POST /detection-rules` — ADMIN only.
+- `PUT /detection-rules/{id}` — ADMIN only.
+
+Rule body:
+
+```json
+{
+  "ruleCode": "API_BURST_BY_ACTOR",
+  "name": "High API request volume",
+  "eventType": "API_REQUEST",
+  "correlationEventType": "",
+  "matchField": "ACTOR_ID",
+  "thresholdCount": 30,
+  "windowSeconds": 60,
+  "severity": "HIGH",
+  "enabled": true
+}
+```
+
+Supported match fields are `SOURCE_IP` and `ACTOR_ID`. Thresholds and windows are bounded by request validation. Rule changes are audited and take effect on subsequent ingested events.
+
 ## Behavioral anomalies
 
 - `GET /behavior/anomalies?page=0&size=25` — ADMIN, ANALYST or VIEWER.

@@ -38,6 +38,36 @@ public class DetectionRule {
 
     protected DetectionRule() {}
 
+    public DetectionRule(String ruleCode, String name, String eventType,
+                         String correlationEventType, String matchField,
+                         int thresholdCount, int windowSeconds,
+                         String severity, boolean enabled) {
+        this.ruleCode = ruleCode;
+        this.name = name;
+        this.eventType = eventType;
+        this.correlationEventType = correlationEventType;
+        this.matchField = matchField;
+        this.thresholdCount = thresholdCount;
+        this.windowSeconds = windowSeconds;
+        this.severity = severity;
+        this.enabled = enabled;
+    }
+
+    public void update(String ruleCode, String name, String eventType,
+                       String correlationEventType, String matchField,
+                       int thresholdCount, int windowSeconds,
+                       String severity, boolean enabled) {
+        this.ruleCode = ruleCode;
+        this.name = name;
+        this.eventType = eventType;
+        this.correlationEventType = correlationEventType;
+        this.matchField = matchField;
+        this.thresholdCount = thresholdCount;
+        this.windowSeconds = windowSeconds;
+        this.severity = severity;
+        this.enabled = enabled;
+    }
+
     public Long getId() { return id; }
     public String getRuleCode() { return ruleCode; }
     public String getName() { return name; }
