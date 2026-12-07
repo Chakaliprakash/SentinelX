@@ -20,7 +20,7 @@ public class DetectionMatch {
     @Column(name = "trigger_event_id", nullable = false)
     private Long triggerEventId;
 
-    @Column(name = "dedup_key", nullable = false, unique = true, length = 64)
+    @Column(name = "dedup_key", nullable = false, unique = true, length = 64, columnDefinition = "char(64)")
     private String dedupKey;
 
     @Column(name = "subject_key", nullable = false, length = 160)
