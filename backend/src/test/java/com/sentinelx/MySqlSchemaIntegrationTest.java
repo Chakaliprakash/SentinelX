@@ -29,6 +29,15 @@ class MySqlSchemaIntegrationTest {
         assertTableExists("incident_detection_matches");
         assertTableExists("audit_logs");
         assertTableExists("response_requests");
+        assertColumnExists("security_events", "idempotency_key");
+    }
+
+    private void assertColumnExists(String tableName, String columnName) {
+        Integer count = jdbc.queryForObject(
+                "select count(*) from information_schema.columns " +
+                        "where table_schema = database() and table_name = ? and column_name = ?",
+                Integer.class, tableName, columnName);
+        assertEquals(1, count, "Expected Flyway to add " + tableName + "." + columnName);
     }
 
     private void assertTableExists(String tableName) {

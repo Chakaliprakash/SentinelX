@@ -14,7 +14,8 @@
 - [x] Application-key protected event ingestion
 - [x] Event validation, metadata size limit and sensitive-key rejection
 - [x] Paginated event listing
-- [ ] Event idempotency and retention policy
+- [x] Optional per-application event idempotency keys
+- [ ] Event retention policy
 
 ## Detection and investigation
 - [x] Sliding-window detection algorithm and unit tests

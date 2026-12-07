@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,27 @@ class SecurityEventServiceTest {
         assertThat(saved.getEventType()).isEqualTo("LOGIN_FAILED");
         assertThat(saved.getMetadata()).containsEntry("client", "web");
         verify(publisher).publishEvent(any(Object.class));
+    }
+
+    @Test
+    void returnsTheExistingEventWhenTheSameIdempotencyKeyIsReplayed() {
+        SecurityEvent existing = mock(SecurityEvent.class);
+        when(events.findByApplicationIdAndIdempotencyKey(42L, "request-123"))
+                .thenReturn(Optional.of(existing));
+
+        SecurityEvent result = service.ingest(request(Map.of("client", "web")), 42L, "request-123");
+
+        assertThat(result).isSameAs(existing);
+        verify(events, never()).save(any());
+        verifyNoInteractions(publisher);
+    }
+
+    @Test
+    void rejectsAnIdempotencyKeyThatIsTooLong() {
+        assertThatThrownBy(() -> service.ingest(request(Map.of()), 42L, "x".repeat(101)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("100 characters");
+        verifyNoInteractions(events, publisher);
     }
 
     @Test

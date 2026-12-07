@@ -22,7 +22,7 @@ The create response contains an `ingestionKey`. Save it immediately; the raw key
 
 ## Event ingestion
 
-`POST /events/ingest` — send the application key in the `X-SentinelX-Key` header. A JWT is not used for this endpoint.
+`POST /events/ingest` — send the application key in the `X-SentinelX-Key` header. A JWT is not used for this endpoint. Clients may also send an `Idempotency-Key` header (maximum 100 characters); repeated requests with the same key for the same monitored application return the original event instead of creating a duplicate.
 
 Example authentication event:
 

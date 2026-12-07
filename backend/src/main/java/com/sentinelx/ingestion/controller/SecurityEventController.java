@@ -25,8 +25,9 @@ public class SecurityEventController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('INGESTOR')")
     public SecurityEvent ingest(@AuthenticationPrincipal MonitoredApplication application,
-                                @Valid @RequestBody SecurityEventRequest request) {
-        return service.ingest(request, application.getId());
+                                @Valid @RequestBody SecurityEventRequest request,
+                                @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+        return service.ingest(request, application.getId(), idempotencyKey);
     }
 
     @GetMapping

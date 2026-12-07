@@ -16,6 +16,7 @@ The backend is a modular monolith. Detection decisions come from Java rules and 
 - [x] Secure first-admin provisioning through environment settings
 - [x] Monitored application registration and one-time API keys
 - [x] API-key protected event ingestion and metadata validation
+- [x] Optional event idempotency keys scoped to each monitored application
 - [x] Persistent failed-login burst and login-sequence detection
 - [x] Alert listing and status updates
 - [x] Per-actor request-volume baselines and statistical anomaly scoring

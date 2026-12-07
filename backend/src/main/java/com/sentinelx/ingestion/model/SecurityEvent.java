@@ -10,7 +10,8 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "security_events", indexes = {
         @Index(name = "idx_event_actor_time", columnList = "actor_id, occurred_at"),
         @Index(name = "idx_event_type_time", columnList = "event_type, occurred_at"),
-        @Index(name = "idx_event_ip_time", columnList = "source_ip, occurred_at")
+        @Index(name = "idx_event_ip_time", columnList = "source_ip, occurred_at"),
+        @Index(name = "uk_security_event_idempotency", columnList = "application_id, idempotency_key", unique = true)
 })
 public class SecurityEvent {
     @Id
@@ -47,6 +48,9 @@ public class SecurityEvent {
     @Column(name = "received_at", insertable = false, updatable = false)
     private Instant receivedAt;
 
+    @Column(name = "idempotency_key", length = 100)
+    private String idempotencyKey;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "json")
     private Map<String, Object> metadata;
@@ -57,6 +61,15 @@ public class SecurityEvent {
                          String sourceIp, String endpoint, String httpMethod,
                          Integer statusCode, String sessionReference,
                          Instant occurredAt, Map<String, Object> metadata) {
+        this(applicationId, eventType, actorId, sourceIp, endpoint, httpMethod,
+                statusCode, sessionReference, occurredAt, metadata, null);
+    }
+
+    public SecurityEvent(Long applicationId, String eventType, String actorId,
+                         String sourceIp, String endpoint, String httpMethod,
+                         Integer statusCode, String sessionReference,
+                         Instant occurredAt, Map<String, Object> metadata,
+                         String idempotencyKey) {
         this.applicationId = applicationId;
         this.eventType = eventType;
         this.actorId = actorId;
@@ -67,6 +80,7 @@ public class SecurityEvent {
         this.sessionReference = sessionReference;
         this.occurredAt = occurredAt;
         this.metadata = metadata;
+        this.idempotencyKey = idempotencyKey;
     }
 
     public Long getId() { return id; }
@@ -80,5 +94,6 @@ public class SecurityEvent {
     public String getSessionReference() { return sessionReference; }
     public Instant getOccurredAt() { return occurredAt; }
     public Instant getReceivedAt() { return receivedAt; }
+    public String getIdempotencyKey() { return idempotencyKey; }
     public Map<String, Object> getMetadata() { return metadata; }
 }

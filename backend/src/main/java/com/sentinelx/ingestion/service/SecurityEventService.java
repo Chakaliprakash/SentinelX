@@ -20,6 +20,7 @@ import com.sentinelx.ingestion.repository.SecurityEventRepository;
 @Service
 public class SecurityEventService {
     private static final int MAX_METADATA_LENGTH = 8_192;
+    private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 100;
     private static final Set<String> SENSITIVE_KEYS = Set.of(
             "password", "passwd", "token", "accesstoken", "refreshtoken",
             "authorization", "cookie", "setcookie", "secret", "apikey",
@@ -38,6 +39,25 @@ public class SecurityEventService {
 
     @Transactional
     public SecurityEvent ingest(SecurityEventRequest request, Long applicationId) {
+        return ingest(request, applicationId, null);
+    }
+
+    @Transactional
+    public SecurityEvent ingest(SecurityEventRequest request, Long applicationId,
+                                String idempotencyKey) {
+        if (idempotencyKey != null && idempotencyKey.isBlank()) {
+            idempotencyKey = null;
+        }
+        if (idempotencyKey != null && idempotencyKey.length() > MAX_IDEMPOTENCY_KEY_LENGTH) {
+            throw new IllegalArgumentException("Idempotency-Key must be at most 100 characters");
+        }
+        if (idempotencyKey != null) {
+            var existing = events.findByApplicationIdAndIdempotencyKey(applicationId, idempotencyKey);
+            if (existing.isPresent()) {
+                return existing.get();
+            }
+        }
+
         if (request.occurredAt().isAfter(Instant.now().plusSeconds(60))) {
             throw new IllegalArgumentException("Event timestamp cannot be in the future");
         }
@@ -53,7 +73,8 @@ public class SecurityEventService {
                 request.statusCode(),
                 clean(request.sessionId()),
                 request.occurredAt(),
-                metadata
+                metadata,
+                idempotencyKey
         ));
         publisher.publishEvent(new SecurityEventRecordedEvent(saved));
         return saved;
