@@ -5,7 +5,7 @@
 - [x] MySQL and Flyway baseline schema
 - [x] JWT login and role-based request authorization
 - [x] Account registration, current-user endpoint and validation
-- [x] Environment-based first-admin provisioning
+- [x] Environment-based first-admin provisioning\n- [x] Admin-only user and role management with last-admin protection
 - [x] GitHub Actions backend and frontend workflow
 
 ## Event collection

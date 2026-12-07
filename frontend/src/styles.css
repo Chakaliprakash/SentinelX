@@ -189,3 +189,8 @@ td.endpoint { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
 .rule-info strong { color: #dce5ed; font-size: 10px; font-weight: 600; }
 .rule-info small { color: #7b8fa2; font-size: 8px; margin-top: 4px; }
 @media (max-width: 720px) { .rules-layout { grid-template-columns: 1fr; }.rule-form-grid { grid-template-columns: 1fr 1fr; } }
+
+.user-admin-note { margin: 12px 2px 0; font-size: 10px; line-height: 1.6; }
+.user-role-select { min-width: 105px; border: 1px solid rgba(178,199,220,.16); background: #0d1926; color: #dce5ed; border-radius: 6px; padding: 7px 8px; font-size: 9px; }
+.secondary-button { border: 1px solid rgba(105,224,191,.2); background: rgba(105,224,191,.06); color: #9be6cd; border-radius: 6px; padding: 7px 10px; font-size: 9px; }
+.secondary-button:disabled { opacity: .4; cursor: not-allowed; }

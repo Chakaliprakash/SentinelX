@@ -34,6 +34,8 @@ public class User implements UserDetails {
     public String getFullName() { return fullName; }
     public String getEmail() { return email; }
     public Set<Role> getRoles() { return Set.copyOf(roles); }
+    public String getStatus() { return status; }
+    public void setRole(Role role) { roles.clear(); roles.add(role); }
     @Override public String getUsername() { return email; }
     @Override public String getPassword() { return passwordHash; }
     @Override public boolean isEnabled() { return "ACTIVE".equals(status); }

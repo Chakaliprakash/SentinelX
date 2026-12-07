@@ -10,6 +10,19 @@ Base URL: `http://localhost:8080/api/v1`
 
 The first ADMIN is created from `SENTINELX_ADMIN_EMAIL`, `SENTINELX_ADMIN_PASSWORD` and optional `SENTINELX_ADMIN_NAME` environment variables during startup. Existing accounts are never silently promoted.
 
+## User administration
+
+- `GET /users?page=0&size=25` — ADMIN only.
+- `PATCH /users/{id}/role` — ADMIN only.
+
+Role request body:
+
+```json
+{ "role": "ANALYST" }
+```
+
+Supported roles are `ADMIN`, `ANALYST` and `VIEWER`. Public registration always creates VIEWER accounts. Role changes are audited, and SentinelX prevents demoting the last active ADMIN.
+
 ## Monitored applications
 
 All application-management endpoints require a JWT.

@@ -12,7 +12,7 @@ The backend is a modular monolith. Detection decisions come from Java rules and 
 
 - [x] Java 21 / Spring Boot 3 Maven project
 - [x] MySQL schema managed with Flyway
-- [x] JWT authentication and role-based access
+- [x] JWT authentication and role-based access\n- [x] Admin user management and audited role changes
 - [x] Secure first-admin provisioning through environment settings
 - [x] Monitored application registration and one-time API keys
 - [x] API-key protected, idempotent event ingestion

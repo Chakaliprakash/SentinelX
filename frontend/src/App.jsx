@@ -4,6 +4,7 @@ const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1";
 const sections = [
   ["overview", "Overview", "◫"],
   ["applications", "Applications", "▤"],
+  ["users", "User management", "♙"],
   ["alerts", "Detection alerts", "◈"],
   ["rules", "Detection rules", "⚙"],
   ["events", "Event stream", "≋"],
@@ -102,7 +103,7 @@ function App() {
     return saved ? JSON.parse(saved) : null;
   });
   const [active, setActive] = useState("overview");
-  const [data, setData] = useState({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [], applications: [], rules: [] });
+  const [data, setData] = useState({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [], applications: [], rules: [], users: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [applicationId, setApplicationId] = useState("1");
@@ -143,6 +144,9 @@ function App() {
       } else if (active === "rules") {
         const result = await request("/detection-rules", token);
         setData(previous => ({ ...previous, rules: result || [] }));
+      } else if (active === "users") {
+        const result = await request("/users?page=0&size=100", token);
+        setData(previous => ({ ...previous, users: result.content || [] }));
       } else if (active === "applications") {
         const result = await request("/applications", token);
         setData(previous => ({ ...previous, applications: result || [] }));
@@ -173,7 +177,7 @@ function App() {
   function logout() {
     sessionStorage.removeItem("sentinelx-auth");
     setAuth(null);
-    setData({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [] });
+    setData({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [], applications: [], rules: [], users: [] });
   }
 
   async function findAttackPath(event) {
@@ -223,6 +227,16 @@ function App() {
       });
       const result = await request("/detection-rules", token);
       setData(previous => ({ ...previous, rules: result || [] }));
+    } catch (err) { setError(err.message); }
+  }
+
+  async function changeUserRole(id, role) {
+    try {
+      await request(`/users/${id}/role`, token, {
+        method: "PATCH", body: JSON.stringify({ role })
+      });
+      const result = await request("/users?page=0&size=100", token);
+      setData(previous => ({ ...previous, users: result.content || [] }));
     } catch (err) { setError(err.message); }
   }
 
@@ -293,6 +307,7 @@ function App() {
         const roles = auth.roles || [];
         const admin = roles.includes("ADMIN") || roles.includes("ROLE_ADMIN");
         const analyst = roles.includes("ANALYST") || roles.includes("ROLE_ANALYST");
+        if (id === "users") return admin;
         if (id === "applications" || id === "responses" || id === "rules") return admin || analyst;
         if (id === "audit") return admin;
         return true;
@@ -315,6 +330,7 @@ function App() {
         {error && <div className="error-banner"><span>!</span>{error}<button onClick={() => setError("")}>×</button></div>}
         {loading && <div className="loading-line"><span /></div>}
         {active === "overview" && <Overview data={data} counts={counts} />}
+        {active === "users" && <Users items={data.users} onChangeRole={changeUserRole} />}
         {active === "applications" && <Applications items={data.applications} isAdmin={isAdmin} onCreate={createApplication} onDisable={disableApplication} />}
         {active === "rules" && <DetectionRules items={data.rules} isAdmin={isAdmin} onCreate={createRule} onToggle={toggleRule} />}
         {active === "alerts" && <Alerts items={data.alerts} />}
@@ -370,6 +386,37 @@ function Overview({ data, counts }) {
     </div>
     <section className="panel"><div className="panel-title"><div><p className="eyebrow">INGESTION</p><h3>Latest security events</h3></div><span className="panel-count">{data.events.length} loaded</span></div><Events items={data.events.slice(0,6)} compact /></section>
   </>;
+}
+
+function Users({ items, onChangeRole }) {
+  if (!items.length) return <Empty title="No dashboard users yet" detail="Registered accounts will appear here. New registrations start with the VIEWER role." />;
+  return <section className="panel">
+    <div className="panel-title"><div><p className="eyebrow">ACCESS CONTROL</p><h3>Dashboard accounts</h3></div><span className="panel-count">{items.length} users loaded</span></div>
+    <div className="table-wrap"><table><thead><tr><th>USER</th><th>EMAIL</th><th>STATUS</th><th>ROLE</th><th>UPDATE</th></tr></thead>
+      <tbody>{items.map(user => <UserRoleRow key={user.id} user={user} onSave={onChangeRole} />)}</tbody>
+    </table></div>
+    <p className="muted user-admin-note">New accounts receive VIEWER access. Promote trusted team members to ANALYST. Keep ADMIN access limited.</p>
+  </section>;
+}
+
+function UserRoleRow({ user, onSave }) {
+  const [role, setRole] = useState(user.roles?.[0] || "VIEWER");
+  const [busy, setBusy] = useState(false);
+  const changed = role !== (user.roles?.[0] || "VIEWER");
+  async function save() {
+    setBusy(true);
+    try { await onSave(user.id, role); }
+    finally { setBusy(false); }
+  }
+  return <tr>
+    <td><strong>{user.fullName}</strong></td>
+    <td>{user.email}</td>
+    <td><span className={user.status === "ACTIVE" ? "app-status active" : "app-status"}>{user.status}</span></td>
+    <td><select className="user-role-select" value={role} onChange={event => setRole(event.target.value)}>
+      <option value="VIEWER">VIEWER</option><option value="ANALYST">ANALYST</option><option value="ADMIN">ADMIN</option>
+    </select></td>
+    <td><button className="secondary-button" disabled={!changed || busy} onClick={save}>{busy ? "Saving…" : "Save role"}</button></td>
+  </tr>;
 }
 
 function Alerts({ items }) {
