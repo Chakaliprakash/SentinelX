@@ -36,9 +36,8 @@ Redis, React and Docker are planned for later milestones.
 Requirements: JDK 21, Maven 3.9+ and MySQL 8.
 
 1. Create a MySQL database named `sentinelx`.
-2. Copy `.env.example` to `.env` and provide your local values.
-3. Set a private Base64 JWT secret and the first admin credentials in your environment.
-4. Run:
+2. Copy the root `.env.example` to a root `.env` file and set your local database password, JWT secret and first admin credentials. The root `.env` is loaded whether Maven is started from the repository root or the `backend` directory.
+3. Run:
 
 ```bash
 cd backend
