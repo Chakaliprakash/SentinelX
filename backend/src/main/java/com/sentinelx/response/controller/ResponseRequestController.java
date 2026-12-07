@@ -28,7 +28,7 @@ public class ResponseRequestController {
     @PostMapping("/incidents/{incidentId}/response-requests")
     @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
     public ResponseRequestResponse request(@PathVariable long incidentId,
-                                           @RequestBody RequestBody body,
+                                           @RequestBody CreateResponseBody body,
                                            Authentication authentication) {
         return requests.request(incidentId, body.actionType(), body.targetReference(),
                 body.justification(), authentication.getName());
@@ -42,6 +42,6 @@ public class ResponseRequestController {
         return requests.review(id, body.decision(), authentication.getName(), body.note());
     }
 
-    public record RequestBody(String actionType, String targetReference, String justification) {}
+    public record CreateResponseBody(String actionType, String targetReference, String justification) {}
     public record ReviewBody(String decision, String note) {}
 }
