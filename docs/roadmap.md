@@ -27,7 +27,9 @@
 - [x] Behaviour anomaly listing API
 - [ ] More detection rules and configurable rule management
 - [ ] Incident lifecycle and multi-event correlation
-- [ ] Attack graph nodes, edges and BFS/DFS path analysis
+- [x] Observed attack graph nodes and event-backed relationships
+- [x] BFS shortest-path analysis over observed actor activity
+- [ ] DFS exploration and multi-actor lateral movement analysis
 - [ ] Explainable risk scoring
 
 ## Response and dashboard

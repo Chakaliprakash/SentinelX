@@ -81,6 +81,15 @@ SentinelX maintains a separate one-minute request-volume baseline for each actor
 
 The response includes the observed count, baseline sample count, average, standard deviation, Z-score and a plain-language explanation. This is a starter statistical signal, not proof of an attack; investigate it alongside the event timeline.
 
+## Attack paths
+
+- `GET /attack-paths?applicationId=1&actorId=user-104` — ADMIN, ANALYST or VIEWER.
+- Optional: add `&targetEndpoint=GET%20%2Fadmin%2Freports` to request a path to a particular observed endpoint.
+
+SentinelX builds a graph from up to 500 chronological events for the selected actor and monitored application. Nodes represent the actor, source IPs, opaque session references and endpoints. Edges are backed by event IDs and timestamps. Breadth-first search (BFS) returns the shortest observed path to the requested endpoint; when no target is supplied, the latest observed endpoint is selected.
+
+These paths describe recorded telemetry only. They do not prove exploitation, establish authorization, or infer access that was not observed. A missing path means the selected event history did not contain the requested relationship.
+
 ## Operational notes
 
 - JWT access tokens expire after 15 minutes by default.
