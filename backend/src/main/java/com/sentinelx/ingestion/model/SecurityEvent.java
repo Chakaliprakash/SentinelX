@@ -1,6 +1,7 @@
 package com.sentinelx.ingestion.model;
 
 import java.time.Instant;
+import java.util.Map;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -48,14 +49,14 @@ public class SecurityEvent {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "json")
-    private String metadata;
+    private Map<String, Object> metadata;
 
     protected SecurityEvent() {}
 
     public SecurityEvent(Long applicationId, String eventType, String actorId,
                          String sourceIp, String endpoint, String httpMethod,
                          Integer statusCode, String sessionReference,
-                         Instant occurredAt, String metadata) {
+                         Instant occurredAt, Map<String, Object> metadata) {
         this.applicationId = applicationId;
         this.eventType = eventType;
         this.actorId = actorId;
@@ -79,4 +80,5 @@ public class SecurityEvent {
     public String getSessionReference() { return sessionReference; }
     public Instant getOccurredAt() { return occurredAt; }
     public Instant getReceivedAt() { return receivedAt; }
+    public Map<String, Object> getMetadata() { return metadata; }
 }

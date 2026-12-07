@@ -42,7 +42,7 @@ public class SecurityEventService {
             throw new IllegalArgumentException("Event timestamp cannot be in the future");
         }
 
-        String metadata = serializeMetadata(request.metadata());
+        Map<String, Object> metadata = validateMetadata(request.metadata());
         SecurityEvent saved = events.save(new SecurityEvent(
                 applicationId,
                 request.eventType().trim().toUpperCase(),
@@ -72,15 +72,15 @@ public class SecurityEventService {
         return events.findByActorIdOrderByOccurredAtDesc(actorId, PageRequest.of(page, size));
     }
 
-    private String serializeMetadata(Map<String, Object> metadata) {
-        if (metadata == null || metadata.isEmpty()) return "{}";
+    private Map<String, Object> validateMetadata(Map<String, Object> metadata) {
+        if (metadata == null || metadata.isEmpty()) return Map.of();
         rejectSensitiveValues(metadata);
         try {
             String json = objectMapper.writeValueAsString(metadata);
             if (json.length() > MAX_METADATA_LENGTH) {
                 throw new IllegalArgumentException("Event metadata exceeds 8 KB");
             }
-            return json;
+            return metadata;
         } catch (JsonProcessingException exception) {
             throw new IllegalArgumentException("Event metadata must be valid JSON");
         }

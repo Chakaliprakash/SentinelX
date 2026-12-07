@@ -31,8 +31,10 @@ class SecurityEventServiceTest {
         when(events.save(any(SecurityEvent.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         SecurityEvent saved = service.ingest(request(Map.of("client", "web")), 42L);
+
         assertThat(saved.getApplicationId()).isEqualTo(42L);
         assertThat(saved.getEventType()).isEqualTo("LOGIN_FAILED");
+        assertThat(saved.getMetadata()).containsEntry("client", "web");
         verify(publisher).publishEvent(any(Object.class));
     }
 
