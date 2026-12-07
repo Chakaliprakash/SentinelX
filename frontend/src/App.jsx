@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1";
 const sections = [
   ["overview", "Overview", "◫"],
+  ["applications", "Applications", "▤"],
   ["alerts", "Detection alerts", "◈"],
   ["events", "Event stream", "≋"],
   ["behavior", "Behaviour", "⌁"],
@@ -100,7 +101,7 @@ function App() {
     return saved ? JSON.parse(saved) : null;
   });
   const [active, setActive] = useState("overview");
-  const [data, setData] = useState({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [] });
+  const [data, setData] = useState({ alerts: [], events: [], behavior: [], incidents: [], responses: [], audit: [], applications: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [applicationId, setApplicationId] = useState("1");
@@ -138,6 +139,9 @@ function App() {
       } else if (active === "behavior") {
         const result = await request("/behavior/anomalies?page=0&size=50", token);
         setData(previous => ({ ...previous, behavior: result.content || [] }));
+      } else if (active === "applications") {
+        const result = await request("/applications", token);
+        setData(previous => ({ ...previous, applications: result || [] }));
       } else if (active === "incidents") {
         const result = await request("/incidents?page=0&size=50", token);
         setData(previous => ({ ...previous, incidents: result.content || [] }));
@@ -187,6 +191,21 @@ function App() {
       setRisk(await request(`/risk/actors/${encodeURIComponent(actorId)}?${query}`, token));
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
+  }
+
+  async function createApplication(name) {
+    const created = await request("/applications", token, {
+      method: "POST", body: JSON.stringify({ name })
+    });
+    const result = await request("/applications", token);
+    setData(previous => ({ ...previous, applications: result || [] }));
+    return created;
+  }
+
+  async function disableApplication(id) {
+    await request(`/applications/${id}/disable`, token, { method: "PATCH" });
+    const result = await request("/applications", token);
+    setData(previous => ({ ...previous, applications: result || [] }));
   }
 
   async function updateIncidentStatus(id, status) {
@@ -256,6 +275,7 @@ function App() {
         {error && <div className="error-banner"><span>!</span>{error}<button onClick={() => setError("")}>×</button></div>}
         {loading && <div className="loading-line"><span /></div>}
         {active === "overview" && <Overview data={data} counts={counts} />}
+        {active === "applications" && <Applications items={data.applications} isAdmin={isAdmin} onCreate={createApplication} onDisable={disableApplication} />}
         {active === "alerts" && <Alerts items={data.alerts} />}
         {active === "events" && <Events items={data.events} />}
         {active === "behavior" && <Behavior items={data.behavior} />}
@@ -280,6 +300,7 @@ function App() {
 function pageDescription(active) {
   return ({
     overview: "A live picture of detections, incoming telemetry and unusual actor behaviour.",
+    applications: "Register and manage the applications sending security telemetry.",
     alerts: "Review deterministic detections raised by the Java threat engine.",
     events: "Inspect normalized security telemetry received from monitored applications.",
     behavior: "Find request-volume deviations against each actor's learned baseline.",
@@ -334,6 +355,42 @@ function RiskResult({ result }) {
   return <section className="panel result-panel"><div className="risk-score"><div><p className="eyebrow">ACTOR RISK SCORE</p><strong>{result.score}<small>/100</small></strong><Severity value={result.level} /></div><div className="risk-ring" style={{ "--score": `${result.score * 3.6}deg` }}><span>{result.score}</span></div></div><p className="result-explanation">{result.explanation}</p><div className="factor-list">{result.factors.map(factor => <div className="factor" key={factor.name}><div><strong>{factor.name}</strong><small>{factor.evidence}</small></div><div className="factor-value"><b>{factor.value}</b><small>{Math.round(factor.weight * 100)}% weight</small></div><div className="factor-track"><i style={{ width: `${factor.value}%` }} /></div></div>)}</div></section>;
 }
 
+
+
+function Applications({ items, isAdmin, onCreate, onDisable }) {
+  const [name, setName] = useState("");
+  const [createdKey, setCreatedKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    setCreatedKey("");
+    try {
+      const result = await onCreate(name.trim());
+      setCreatedKey(result.ingestionKey);
+      setName("");
+      setMessage("Application registered. Copy its ingestion key now; it will not be shown again.");
+    } catch (error) {
+      setMessage(error.message);
+    } finally { setBusy(false); }
+  }
+
+  return <div className="application-layout">
+    {isAdmin && <form className="query-card application-create" onSubmit={submit}>
+      <p className="eyebrow">NEW MONITORED APPLICATION</p><h3>Connect an application</h3>
+      <label>Application name<input value={name} onChange={e => setName(e.target.value)} required maxLength={120} placeholder="e.g. Customer Portal API" /></label>
+      <button className="primary-button" disabled={busy || !name.trim()}>{busy ? "Registering…" : "Register application"} <span>→</span></button>
+      {message && <p className="muted">{message}</p>}
+      {createdKey && <div className="key-reveal"><small>ONE-TIME INGESTION KEY</small><code>{createdKey}</code><button type="button" onClick={() => navigator.clipboard?.writeText(createdKey)}>Copy key</button></div>}
+    </form>}
+    <section className="panel application-list"><div className="panel-title"><div><p className="eyebrow">MONITORED ENVIRONMENTS</p><h3>Registered applications</h3></div><span className="panel-count">{items.length} total</span></div>
+      {items.length ? items.map(item => <div className="application-row" key={item.id}><div className="app-avatar">⌘</div><div className="application-info"><strong>{item.name}</strong><small>Application #{item.id} · Added {formatDate(item.createdAt)}</small></div><span className={item.status === "ACTIVE" ? "app-status active" : "app-status"}>{item.status}</span>{isAdmin && item.status === "ACTIVE" && <button className="disable-app" onClick={() => onDisable(item.id)}>Disable</button>}</div>) : <Empty title="No monitored applications" detail="Register your first application to start sending security events." />}
+    </section>
+  </div>;
+}
 
 function Incidents({ items, onStatus, onRequest }) {
   const [selected, setSelected] = useState(null);
