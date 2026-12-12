@@ -1,5 +1,9 @@
 <div align="center">
 
+<img src="https://capsule-render.vercel.app/api?type=rect&height=170&color=0:111827,55:164e63,100:0f766e&text=SentinelX&fontColor=ffffff&fontSize=38&fontAlignY=42&desc=Project%20Overview%20%7C%20Prakash%20Chakali&descAlignY=67&descSize=14" width="100%" alt="SentinelX banner"/>
+
+[![Stars](https://img.shields.io/github/stars/Chakaliprakash/SentinelX?style=flat-square)](https://github.com/Chakaliprakash/SentinelX/stargazers) [![Forks](https://img.shields.io/github/forks/Chakaliprakash/SentinelX?style=flat-square)](https://github.com/Chakaliprakash/SentinelX/forks) [![Last Commit](https://img.shields.io/github/last-commit/Chakaliprakash/SentinelX?style=flat-square)](https://github.com/Chakaliprakash/SentinelX/commits)
+
 # SentinelX
 
 <p><em>A Java-first cybersecurity detection and response platform with explainable rules, event correlation, and investigation workflows.</em></p>
