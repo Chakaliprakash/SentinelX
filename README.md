@@ -1,10 +1,16 @@
+<div align="center">
+
 # SentinelX
 
-**Intelligent Cyber Attack Detection & Response Platform**
+<p><em>A Java-first cybersecurity detection and response platform with explainable rules, event correlation, and investigation workflows.</em></p>
 
-SentinelX is a Java-first security monitoring platform for applications you own or are authorized to test. It collects security events, evaluates deterministic detection rules, builds actor behaviour baselines, constructs evidence-backed attack paths and raises explainable alerts.
+[Repository](https://github.com/Chakaliprakash/SentinelX) · [Issues](https://github.com/Chakaliprakash/SentinelX/issues) · [Developer portfolio](https://prakash-chakali-portfolio.vercel.app/)
 
-The backend is a modular monolith. Detection decisions come from Java rules and event history. AI-assisted incident explanations are optional and will never be the authority for detection or response.
+<sub>Prakash Chakali · Project documentation</sub>
+
+</div>
+
+---
 
 ## Current status
 
@@ -70,3 +76,4 @@ See [API quick reference](docs/api.md), [simulator guide](docs/simulator.md), [a
 4. Keep detections explainable, reproducible and covered by tests.
 5. Require authorization and audit trails for disruptive response actions.
 6. Prefer safe recommendations before automated response.
+
